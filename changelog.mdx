@@ -16,6 +16,68 @@ import Entry20260907emaillaunchv2hardening from "/snippets/changelog/2026-09-07-
 import Entry20260831agentsurfaceplatformapi from "/snippets/changelog/2026-08-31-agent-surface-platform-api.mdx"
 import Entry20260824streamedturnsandreliability from "/snippets/changelog/2026-08-24-streamed-turns-and-reliability.mdx"
 
+<Update label="December 14, 2026" description="A rebuilt Tasks page, email for your workers, and choosing what your team sees" rss={{ title:"A rebuilt Tasks page, email for your workers, and choosing what your team sees",description:"The Tasks page is rebuilt with list, board and calendar views, email now reaches your workers and your own mail subdomain can be claimed, and a company admin chooses which console pages Employees can open. Plus a company chart drafted for a new account, a Stop button for a worker mid-task, and the week's reliability fixes.",date:"2026-12-14" }}>
+  This week the Tasks page was rebuilt, email became something a worker receives as well as sends, and a company admin gained the choice of which console pages Employees can open. Alongside that: a company chart drafted for a new account, a Stop button that replaces typing "stop", usage in minutes with invoices to pay, and fixes that keep workers working.
+
+  ## The Tasks page, rebuilt
+
+  The Tasks page now reads as a list, a board or a calendar. Open a task in a side panel to change who holds it, when it repeats or where its results go, set a new one up with "+", reopen a closed task or move one back to Scheduled, and you get a warning before a webhook is removed. A task's worker is a menu you can visit from.
+
+  If a connected tool supports an event, a task can be set to run "On an event" instead of on a timer, and a repeating task can carry each time of day it should run.
+
+  ## A company chart, drafted for you
+
+  A new company's page opens with its chart already laid out from the team's Slack — the teams, who leads them, who reports to whom, and the company's clients and vendors — with every piece marked as Ergoly's guess until a person confirms it, and a check-in two days later. A new organization also takes its icon and a short profile from its own website.
+
+  ## Email reaches your workers
+
+  An organization admin turns email receiving on, and from then on a worker's inbox takes mail from approved senders — one list for the organization and one for each worker. A worker's mail turns are limited to five a minute, and a mail turn can never post or edit in a client's room.
+
+  ## Your own mail subdomain
+
+  Claim, see and remove your mail subdomain in Settings › Email, with the records to publish and a Check again.
+
+  ## Settings, tidied
+
+  Settings opens as a sub-menu in the sidebar, Leave organization has its own entry, and the organization's profile is drawn in Ergoly's own design.
+
+  ## Choose what your team sees
+
+  An organization admin now chooses which console pages Employees can open, so you can bring someone into Ergoly without handing them everything. The actions behind a page that is off refuse an Employee — in the console and through the platform API — while your API keys are unaffected.
+
+  ## Your worker's look
+
+  Change a worker's crew look and colour from its profile and its Slack app follows, and pick the look while you are creating it.
+
+  ## Stop a worker mid-task
+
+  While a worker is working on something in Slack, Slack shows a Stop button on its message. Press it and the work stops; you no longer have to know to type "stop".
+
+  ## A worker answers where you asked
+
+  A worker replies in the conversation it was asked in and moves to a direct message only when you ask. A tool-connection request stays in that conversation, and a step waiting on a tool sign-in picks up when it finishes.
+
+  ## A quiet worker shows its work
+
+  A worker that starts on a message nobody addressed to it shows its progress, and its person is told once if that run fails.
+
+  ## Improvements
+
+  - **Your Design** — the design tab is named Your Design, it says when a website cannot be read, and its preview no longer traps the scroll. A new company's design system is built from its website and set as its default.
+  - **Usage and invoices in minutes** — the Usage page reads usage and budgets in minutes, Add Time opens a package dialog, and admins find and pay invoices on a new Invoices tab.
+  - **Longer memories** — a worker's memory index lists every folder and loose file, never cut off, and every standing document reaches it on every turn.
+  - **Restart, and everything comes back** — restarting a stopped worker brings its client agents back, a person whose message was dropped is told, and a new worker messages the person who asked for it once it is up.
+  - **Every scheduled run leaves a record** — a run of a scheduled task writes one short line per run, one file per day, in the worker's own memory.
+
+  ## Fixes
+
+  - **Workers come back on their own** — a worker whose sandbox stops answering is recovered within minutes instead of failing every message.
+  - **Scheduled runs wait rather than fail** — a scheduled run whose sandbox cannot start now waits and retries, so you still get a late result.
+  - **A blocked answer still arrives** — when a provider blocks a round, the worker either answers or tells you clearly what happened, and it can recover on a second model.
+  - **Busy times no longer lose runs** — scheduled runs and messages no longer fail while a model provider is rate-limiting.
+  - **A stuck call stops** — a worker that keeps repeating the same failing call, including a call to a connected tool, is stopped instead of retrying it forever. [Link to this entry](/changelog/2026-12-14-tasks-company-charts-and-email)
+</Update>
+
 <Update label="December 7, 2026" description="Worker profiles, branded artifacts, and a self-serve start" rss={{ title:"Worker profiles, branded artifacts, and a self-serve start",description:"A worker's page now reads like a colleague's profile, the pages your workers publish can wear your brand, and a new customer can get set up without help from us. Plus one account menu with Help in it, Gmail events that can start a worker's work, and the week's everyday fixes.",date:"2026-12-07" }}>
   This week a worker's page became a profile, artifacts learned your brand, and a new customer can go from an invitation link to a worker living in their Slack with nobody at Ergoly helping. Alongside that: one account menu with Help in it, Gmail events that can start a worker's work, and fixes that make everyday conversations quieter and more reliable.
 
@@ -203,67 +265,67 @@ import Entry20260824streamedturnsandreliability from "/snippets/changelog/2026-0
   [Link to this entry](/changelog/2026-11-09-artifacts-on-your-address)
 </Update>
 
-<Update label={"November 2, 2026"} description={"Efficient recurring tasks, clearer failures, and worker renames"} rss={{ title: "Efficient recurring tasks, clearer failures, and worker renames", description: "Long-running recurring tasks are now more efficient and stay focused on the current run, a failed turn is no longer met with silence, renaming a worker updates its name in Slack, and new workers more reliably go to work.", date: "2026-11-02" }}>
+<Update label="November 2, 2026" description="Efficient recurring tasks, clearer failures, and worker renames" rss={{ title:"Efficient recurring tasks, clearer failures, and worker renames",description:"Long-running recurring tasks are now more efficient and stay focused on the current run, a failed turn is no longer met with silence, renaming a worker updates its name in Slack, and new workers more reliably go to work.",date:"2026-11-02" }}>
   <Entry20261102scheduledtaskcostandreliability />
 
   [Link to this entry](/changelog/2026-11-02-scheduled-task-cost-and-reliability)
 </Update>
 
-<Update label={"October 26, 2026"} description={"Tasks launch, and webhooks that start work"} rss={{ title: "Tasks launch, and webhooks that start work", description: "Tasks are now the way work is handed between workers and people, with a board in the web app. Outside events, like a listing going down, can also start a worker's work through a webhook.", date: "2026-10-26" }}>
+<Update label="October 26, 2026" description="Tasks launch, and webhooks that start work" rss={{ title:"Tasks launch, and webhooks that start work",description:"Tasks are now the way work is handed between workers and people, with a board in the web app. Outside events, like a listing going down, can also start a worker's work through a webhook.",date:"2026-10-26" }}>
   <Entry20261026taskslaunchandwebhooks />
 
   [Link to this entry](/changelog/2026-10-26-tasks-launch-and-webhooks)
 </Update>
 
-<Update label={"October 19, 2026"} description={"Hand work between workers, and safer key connections"} rss={{ title: "Hand work between workers, and safer key connections", description: "Work can now be handed between workers and people as a task, and connecting or replacing an API key gives clearer, more accurate results. A task scheduled from a DM now delivers its result by DM.", date: "2026-10-19" }}>
+<Update label="October 19, 2026" description="Hand work between workers, and safer key connections" rss={{ title:"Hand work between workers, and safer key connections",description:"Work can now be handed between workers and people as a task, and connecting or replacing an API key gives clearer, more accurate results. A task scheduled from a DM now delivers its result by DM.",date:"2026-10-19" }}>
   <Entry20261019tasksandkeyconnections />
 
   [Link to this entry](/changelog/2026-10-19-tasks-and-key-connections)
 </Update>
 
-<Update label={"October 12, 2026"} description={"Workers that see whole messages, know your org, and adopt your skills"} rss={{ title: "Workers that see whole messages, know your org, and adopt your skills", description: "Workers now see every part of a Slack message, know your org chart, can adopt skills you hand them, and can turn themselves back up after being quieted. Several causes of missed or unanswered messages are fixed.", date: "2026-10-12" }}>
+<Update label="October 12, 2026" description="Workers that see whole messages, know your org, and adopt your skills" rss={{ title:"Workers that see whole messages, know your org, and adopt your skills",description:"Workers now see every part of a Slack message, know your org chart, can adopt skills you hand them, and can turn themselves back up after being quieted. Several causes of missed or unanswered messages are fixed.",date:"2026-10-12" }}>
   <Entry20261012smarterworkerswholemessages />
 
   [Link to this entry](/changelog/2026-10-12-smarter-workers-whole-messages)
 </Update>
 
-<Update label={"October 5, 2026"} description={"Vendors on your org chart, and task runs that settle cleanly"} rss={{ title: "Vendors on your org chart, and task runs that settle cleanly", description: "External companies can now appear on your org chart, and a task that fails at startup now settles cleanly instead of getting stuck.", date: "2026-10-05" }}>
+<Update label="October 5, 2026" description="Vendors on your org chart, and task runs that settle cleanly" rss={{ title:"Vendors on your org chart, and task runs that settle cleanly",description:"External companies can now appear on your org chart, and a task that fails at startup now settles cleanly instead of getting stuck.",date:"2026-10-05" }}>
   <Entry20261005vendorsonorgchart />
 
   [Link to this entry](/changelog/2026-10-05-vendors-on-org-chart)
 </Update>
 
-<Update label={"September 28, 2026"} description={"Artifacts, approvals, and workers that manage their own tools"} rss={{ title: "Artifacts, approvals, and workers that manage their own tools", description: "Workers can now publish shareable pages, handle approvals end-to-end in Slack, and connect their own tools — and each worker carries a responsibility scope and behaviors you control.", date: "2026-09-28" }}>
+<Update label="September 28, 2026" description="Artifacts, approvals, and workers that manage their own tools" rss={{ title:"Artifacts, approvals, and workers that manage their own tools",description:"Workers can now publish shareable pages, handle approvals end-to-end in Slack, and connect their own tools — and each worker carries a responsibility scope and behaviors you control.",date:"2026-09-28" }}>
   <Entry20260928approvalflowsselfmanagedconnections />
 
   [Link to this entry](/changelog/2026-09-28-approval-flows-self-managed-connections)
 </Update>
 
-<Update label={"September 21, 2026"} description={"Workers can see images, and connections that stay connected"} rss={{ title: "Workers can see images, and connections that stay connected", description: "Workers can now read and respond to images. A permission refusal no longer disconnects an integration, and connection setup is noticeably faster.", date: "2026-09-21" }}>
+<Update label="September 21, 2026" description="Workers can see images, and connections that stay connected" rss={{ title:"Workers can see images, and connections that stay connected",description:"Workers can now read and respond to images. A permission refusal no longer disconnects an integration, and connection setup is noticeably faster.",date:"2026-09-21" }}>
   <Entry20260921connectionsfixesimageread />
 
   [Link to this entry](/changelog/2026-09-21-connections-fixes-image-read)
 </Update>
 
-<Update label={"September 14, 2026"} description={"Connections: hundreds of apps, one page"} rss={{ title: "Connections: hundreds of apps, one page", description: "Workers can now connect to hundreds of third-party apps through a single Connections page, progress messages read like a person wrote them, and authenticated API calls go out correctly again.", date: "2026-09-14" }}>
+<Update label="September 14, 2026" description="Connections: hundreds of apps, one page" rss={{ title:"Connections: hundreds of apps, one page",description:"Workers can now connect to hundreds of third-party apps through a single Connections page, progress messages read like a person wrote them, and authenticated API calls go out correctly again.",date:"2026-09-14" }}>
   <Entry20260914composioconnectionslaunch />
 
   [Link to this entry](/changelog/2026-09-14-composio-connections-launch)
 </Update>
 
-<Update label={"September 7, 2026"} description={"Workers get their own email"} rss={{ title: "Workers get their own email", description: "Every worker can now send email from its own address, and workers are noticeably better at knowing what they know, reading Slack threads and recovering from errors.", date: "2026-09-07" }}>
+<Update label="September 7, 2026" description="Workers get their own email" rss={{ title:"Workers get their own email",description:"Every worker can now send email from its own address, and workers are noticeably better at knowing what they know, reading Slack threads and recovering from errors.",date:"2026-09-07" }}>
   <Entry20260907emaillaunchv2hardening />
 
   [Link to this entry](/changelog/2026-09-07-email-launch-v2-hardening)
 </Update>
 
-<Update label={"August 31, 2026"} description={"The platform API, a simpler worker, and better scheduled tasks"} rss={{ title: "The platform API, a simpler worker, and better scheduled tasks", description: "A full API for managing your Ergoly environment in code, a leaner and more consistent worker, and a scheduled-task overhaul with a thread per run and multi-client targeting.", date: "2026-08-31" }}>
+<Update label="August 31, 2026" description="The platform API, a simpler worker, and better scheduled tasks" rss={{ title:"The platform API, a simpler worker, and better scheduled tasks",description:"A full API for managing your Ergoly environment in code, a leaner and more consistent worker, and a scheduled-task overhaul with a thread per run and multi-client targeting.",date:"2026-08-31" }}>
   <Entry20260831agentsurfaceplatformapi />
 
   [Link to this entry](/changelog/2026-08-31-agent-surface-platform-api)
 </Update>
 
-<Update label={"August 24, 2026"} description={"Streamed replies, richer output, and a reliability sprint"} rss={{ title: "Streamed replies, richer output, and a reliability sprint", description: "Workers now reply in a single updating message instead of a stream of interruptions, tables and file attachments work, and a wave of fixes closes the most common causes of a stuck worker.", date: "2026-08-24" }}>
+<Update label="August 24, 2026" description="Streamed replies, richer output, and a reliability sprint" rss={{ title:"Streamed replies, richer output, and a reliability sprint",description:"Workers now reply in a single updating message instead of a stream of interruptions, tables and file attachments work, and a wave of fixes closes the most common causes of a stuck worker.",date:"2026-08-24" }}>
   <Entry20260824streamedturnsandreliability />
 
   [Link to this entry](/changelog/2026-08-24-streamed-turns-and-reliability)

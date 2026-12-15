@@ -180,6 +180,7 @@
                 "group": "December 2026",
                 "expanded": true,
                 "pages": [
+                  "changelog/2026-12-14-tasks-company-charts-and-email",
                   "changelog/2026-12-07-worker-profiles-and-branded-artifacts"
                 ]
               },

@@ -1,0 +1,65 @@
+---
+title: "A rebuilt Tasks page, email for your workers, and choosing what your team sees"
+sidebarTitle: "December 14, 2026"
+description: "The Tasks page is rebuilt with list, board and calendar views, email now reaches your workers and your own mail subdomain can be claimed, and a company admin chooses which console pages Employees can open. Plus a company chart drafted for a new account, a Stop button for a worker mid-task, and the week's reliability fixes."
+---
+
+This week the Tasks page was rebuilt, email became something a worker receives as well as sends, and a company admin gained the choice of which console pages Employees can open. Alongside that: a company chart drafted for a new account, a Stop button that replaces typing "stop", usage in minutes with invoices to pay, and fixes that keep workers working.
+
+## The Tasks page, rebuilt
+
+The Tasks page now reads as a list, a board or a calendar. Open a task in a side panel to change who holds it, when it repeats or where its results go, set a new one up with "+", reopen a closed task or move one back to Scheduled, and you get a warning before a webhook is removed. A task's worker is a menu you can visit from.
+
+If a connected tool supports an event, a task can be set to run "On an event" instead of on a timer, and a repeating task can carry each time of day it should run.
+
+## A company chart, drafted for you
+
+A new company's page opens with its chart already laid out from the team's Slack — the teams, who leads them, who reports to whom, and the company's clients and vendors — with every piece marked as Ergoly's guess until a person confirms it, and a check-in two days later. A new organization also takes its icon and a short profile from its own website.
+
+## Email reaches your workers
+
+An organization admin turns email receiving on, and from then on a worker's inbox takes mail from approved senders — one list for the organization and one for each worker. A worker's mail turns are limited to five a minute, and a mail turn can never post or edit in a client's room.
+
+## Your own mail subdomain
+
+Claim, see and remove your mail subdomain in Settings › Email, with the records to publish and a Check again.
+
+## Settings, tidied
+
+Settings opens as a sub-menu in the sidebar, Leave organization has its own entry, and the organization's profile is drawn in Ergoly's own design.
+
+## Choose what your team sees
+
+An organization admin now chooses which console pages Employees can open, so you can bring someone into Ergoly without handing them everything. The actions behind a page that is off refuse an Employee — in the console and through the platform API — while your API keys are unaffected.
+
+## Your worker's look
+
+Change a worker's crew look and colour from its profile and its Slack app follows, and pick the look while you are creating it.
+
+## Stop a worker mid-task
+
+While a worker is working on something in Slack, Slack shows a Stop button on its message. Press it and the work stops; you no longer have to know to type "stop".
+
+## A worker answers where you asked
+
+A worker replies in the conversation it was asked in and moves to a direct message only when you ask. A tool-connection request stays in that conversation, and a step waiting on a tool sign-in picks up when it finishes.
+
+## A quiet worker shows its work
+
+A worker that starts on a message nobody addressed to it shows its progress, and its person is told once if that run fails.
+
+## Improvements
+
+- **Your Design** — the design tab is named Your Design, it says when a website cannot be read, and its preview no longer traps the scroll. A new company's design system is built from its website and set as its default.
+- **Usage and invoices in minutes** — the Usage page reads usage and budgets in minutes, Add Time opens a package dialog, and admins find and pay invoices on a new Invoices tab.
+- **Longer memories** — a worker's memory index lists every folder and loose file, never cut off, and every standing document reaches it on every turn.
+- **Restart, and everything comes back** — restarting a stopped worker brings its client agents back, a person whose message was dropped is told, and a new worker messages the person who asked for it once it is up.
+- **Every scheduled run leaves a record** — a run of a scheduled task writes one short line per run, one file per day, in the worker's own memory.
+
+## Fixes
+
+- **Workers come back on their own** — a worker whose sandbox stops answering is recovered within minutes instead of failing every message.
+- **Scheduled runs wait rather than fail** — a scheduled run whose sandbox cannot start now waits and retries, so you still get a late result.
+- **A blocked answer still arrives** — when a provider blocks a round, the worker either answers or tells you clearly what happened, and it can recover on a second model.
+- **Busy times no longer lose runs** — scheduled runs and messages no longer fail while a model provider is rate-limiting.
+- **A stuck call stops** — a worker that keeps repeating the same failing call, including a call to a connected tool, is stopped instead of retrying it forever.
