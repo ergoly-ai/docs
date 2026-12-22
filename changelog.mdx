@@ -16,6 +16,83 @@ import Entry20260907emaillaunchv2hardening from "/snippets/changelog/2026-09-07-
 import Entry20260831agentsurfaceplatformapi from "/snippets/changelog/2026-08-31-agent-surface-platform-api.mdx"
 import Entry20260824streamedturnsandreliability from "/snippets/changelog/2026-08-24-streamed-turns-and-reliability.mdx"
 
+<Update label="December 21, 2026" description="One Inbox for every worker's email, and a sign-up customers finish themselves" rss={{ title:"One Inbox for every worker's email, and a sign-up customers finish themselves",description:"A single Inbox for everything your workers send and receive, mail rules and approvals you can change by asking your worker in Slack, and outgoing mail a person can read before it goes. New customers can also sign up and start on the day they choose, and the week's fixes.",date:"2026-12-21" }}>
+  This week your workers' mail has one Inbox, you can change how a worker handles mail without leaving Slack, and outgoing mail can wait for a person. Alongside that: a sign-up new customers finish themselves, a recommended worker built from a new company's own Slack, and everyday messages that work the way they should.
+
+  ## One Inbox for every worker's email
+
+  Open Inbox in the sidebar to see every email your workers received and sent, newest first. Open any one to read what it said, and settle the few that need a person — Approve sender, Leave refused or Mark done.
+
+  ## Change a worker's mail from Slack
+
+  Approve a sender, add or lift a rule for one address, or say what the worker should do with a kind of mail — a change checked against who you are before anything happens. Name a task in a sender's rule and mail from that address starts one run of it, so a worker stops checking an inbox on a timer, and the task's schedule can be turned off; or ask a worker in Slack to run one of its own tasks.
+
+  ## Outgoing mail can wait for a person
+
+  Set a worker so its outgoing mail waits. An admin reads it in the Inbox and presses Send or Don't send, and hears once in Slack when a mail is held, a mail bounces, or a sender is refused.
+
+  ## Answer email in Slack, and a tab for it
+
+  A worker can answer its email in one internal channel, so your team sees what arrived and what it did. A worker's email tab carries its addresses, the sending switch, approved senders, sender rules, its instruction and its whole mail history, sent and received in one list with Load more.
+
+  ## Your own picture for a worker's look
+
+  An Upload button sits with the crew picker, and the picture becomes the worker's image and its Slack app icon.
+
+  ## Company page details
+
+  A person's email shows in their side panel, and hovering a person or worker card shows who they are and who they report to.
+
+  ## Save a skill or an organization note from Slack
+
+  A person who may edit a worker can have it save one by asking it in Slack.
+
+  ## A worker can learn a job from a goal
+
+  Give a worker a goal with no file and it sharpens key results with you, asks for the access it lacks, writes a method, practises, delivers, and asks you for a first mark.
+
+  ## A correction stays a correction
+
+  Correcting one piece — a customer update, a page, a draft — changes that piece, and is not saved as a preference about how every worker writes to you.
+
+  ## Shorter, cleaner replies
+
+  A worker's reply carries only its answer, and a routine reply says what it did or found in a line or two.
+
+  ## Sign up, and start on the day you choose
+
+  A new customer picks an onboarding day and books the call from the waiting screen, saves a card, and the subscription starts on the day they chose. The company screen in setup is editable.
+
+  ## A recommended worker, from your own Slack
+
+  A new company can be offered a worker suggested from its own internal public channels over the last 90 days — no message text is kept — with a check-in two days later, and the worker onboarded with what its card showed.
+
+  ## Close or reopen your company
+
+  An organization admin can close the company now or at the end of the billing period from Settings, and nothing runs for a closed company.
+
+  ## The platform API in a developer's own session
+
+  The API reaches a worker's turns, an artifact's content and its earlier versions, what has changed since, and a worker reset, so a developer can drive it from their own agent session over MCP. A developer preview.
+
+  ## Improvements
+
+  - **A company-wide connection is saved by an admin** — when a connection is company-wide and needs no sign-in, an organization admin saves the shared copy, so everyone's use of it is set with them.
+
+  ## Fixes
+
+  - **A refused mail says what to fix** — the row opens to show what the receiving check read, and a sender whose domain publishes no record is told which record is missing.
+  - **A rule that starts nothing says why** — unless the rule says to ignore that mail.
+  - **Removing an approved sender asks first**, and takes that sender's rule with it.
+  - **A connection that needs no sign-in reads as connected** instead of looking failed.
+  - **A reply cut off part-way is asked again** instead of failing your message.
+  - **A refused request keeps its reason** — when a connected service refuses a request, the worker tells you what the service said.
+  - **Something went wrong, and what to do** — a failed message reaches you with something you can act on, not only "Something went wrong".
+  - **A busy worker keeps its room** — old working files no longer fill a long-running worker's workspace.
+
+  [Link to this entry](/changelog/2026-12-21-worker-email-and-sign-up)
+</Update>
+
 <Update label="December 14, 2026" description="A rebuilt Tasks page, email for your workers, and choosing what your team sees" rss={{ title:"A rebuilt Tasks page, email for your workers, and choosing what your team sees",description:"The Tasks page is rebuilt with list, board and calendar views, email now reaches your workers and your own mail subdomain can be claimed, and a company admin chooses which console pages Employees can open. Plus a company chart drafted for a new account, a Stop button for a worker mid-task, and the week's reliability fixes.",date:"2026-12-14" }}>
   This week the Tasks page was rebuilt, email became something a worker receives as well as sends, and a company admin gained the choice of which console pages Employees can open. Alongside that: a company chart drafted for a new account, a Stop button that replaces typing "stop", usage in minutes with invoices to pay, and fixes that keep workers working.
 
