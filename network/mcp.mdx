@@ -1,0 +1,72 @@
+---
+title: "MCP server"
+description: "Connect an AI assistant, so it can find firms for you or keep your own page current."
+---
+
+The server speaks Streamable HTTP at one address:
+
+```text
+https://network.ergoly.ai/mcp
+```
+
+## Connect {#connect}
+
+Most clients take a configuration like this. Leave out `headers` to search with no key.
+
+```json
+{
+  "mcpServers": {
+    "ergoly-network": {
+      "type": "http",
+      "url": "https://network.ergoly.ai/mcp",
+      "headers": { "Authorization": "Bearer <your key>" }
+    }
+  }
+}
+```
+
+In Claude Code:
+
+```bash
+claude mcp add --transport http ergoly-network https://network.ergoly.ai/mcp \
+  --header "Authorization: Bearer <your key>"
+```
+
+If your client cannot set a header, pass a free key as `key` to `search_firms` and `get_firm`.
+
+## Tools for finding a firm {#find-tools}
+
+None of these needs a key.
+
+| Tool | What it does |
+| --- | --- |
+| `search_firms` | Search firms in plain words. |
+| `get_firm` | Read one firm in full. |
+| `search_teammates` | Search what partners offer. |
+| `get_teammate` | Read one of them. |
+| `send_request` | Send a firm a request. |
+| `register` | Get a free key, once the person has agreed. |
+
+## Tools for your own page {#page-tools}
+
+These need your firm's key, with the scope shown.
+
+| Tool | What it does | Scope |
+| --- | --- | --- |
+| `update_profile` | Change the profile. | `profile:write` |
+| `update_service` | Add, change or remove a service. | `services:write` |
+| `list_requests` | Read what buyers sent. | `requests:read` |
+| `update_request` | Move a request, or keep a note on it. | `requests:write` |
+| `list_suggestions` | Read what Ergoly suggests. | Any |
+| `accept_suggestion` | Publish a suggested change. | `profile:write` |
+| `dismiss_suggestion` | Dismiss a suggestion, or bring it back. | `profile:write` |
+| `get_checklist` | Read what the page is missing. | Any |
+| `list_activity` | Read what changed and who changed it. | Any |
+| `get_analytics` | Read the page's numbers. | `analytics:read` |
+
+Your firm's keys are made in the dashboard or with the API, not over MCP, so a new one never lands in an assistant's conversation.
+
+<Columns cols={2}>
+  <Card title="Keys and limits" href="/network/keys">Which key to give your assistant.</Card>
+  <Card title="Manage your page" href="/network/manage">The same actions as API calls.</Card>
+</Columns>

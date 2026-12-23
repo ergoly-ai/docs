@@ -1,0 +1,113 @@
+---
+title: "Manage your page"
+description: "Everything in a firm's or a partner's dashboard, as an API call and as an MCP tool."
+---
+
+These calls act on the page your key belongs to, so none of them takes a slug. They are the same for a firm and for a partner. [Make a key](/network/keys#firm-key) in your dashboard first, then check which page it is for:
+
+```bash
+export NETWORK_KEY="<your key>"
+
+curl -sS "https://network.ergoly.ai/api/v1/me/firm" \
+  -H "Authorization: Bearer $NETWORK_KEY"
+```
+
+## Every action {#actions}
+
+Paths are under `https://network.ergoly.ai/api/v1`.
+
+| In the dashboard | API | MCP tool | Scope |
+| --- | --- | --- | --- |
+| Read your page | `GET /me/firm` | `get_firm` with your slug | Any |
+| Change your profile | `PATCH /me/firm` | `update_profile` | `profile:write` |
+| Move your page to a new address | `PATCH /me/firm` with `slug` | `update_profile` | `profile:write` |
+| List services | `GET /me/services` | `get_firm` with your slug | Any |
+| Add a service | `POST /me/services` | `update_service` | `services:write` |
+| Change a service | `PATCH /me/services/{id}` | `update_service` | `services:write` |
+| Remove a service | `DELETE /me/services/{id}` | `update_service` | `services:write` |
+| Read requests | `GET /me/requests` | `list_requests` | `requests:read` |
+| Move a request, or keep a note on it | `PATCH /me/requests/{id}` | `update_request` | `requests:write` |
+| Read suggestions | `GET /me/suggestions` | `list_suggestions` | Any |
+| Accept a suggestion | `PATCH /me/suggestions/{id}` | `accept_suggestion` | `profile:write` |
+| Dismiss a suggestion, or restore it | `PATCH /me/suggestions/{id}` | `dismiss_suggestion` | `profile:write` |
+| See what buyers cannot see yet | `GET /me/checklist` | `get_checklist` | Any |
+| Read analytics | `GET /me/analytics` | `get_analytics` | `analytics:read` |
+| See what changed, and who changed it | `GET /me/activity` | `list_activity` | Any |
+| See who can open the dashboard | `GET /me/people` | API only | Any |
+| List, make and revoke keys | `/me/keys` | API only | `keys:write` |
+
+Claiming or creating a page is done [on the site](/network/pages), where a person signs in.
+
+## Change your profile {#profile}
+
+Send only the fields that change. `null` clears one.
+
+```bash
+curl -sS -X PATCH "https://network.ergoly.ai/api/v1/me/firm" \
+  -H "Authorization: Bearer $NETWORK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "price": "$3,000 a month",
+    "starts": "Next week",
+    "worksIn": ["Slack", "Email"]
+  }'
+```
+
+The change is live at once. `slug` moves the page to another address, and the old address keeps leading to it.
+
+### Fields on a partner's page {#partner-fields}
+
+A partner's page also has `offerName`, `runs`, `helps`, `steps`, `about` and `facts`: the name of what you offer, what it runs or where it works, the work it helps with, how a firm starts, and your company in one line and a few facts. The page for [changing your profile](/network/api/your-firm/change-your-profile) lists every field.
+
+## Keep your services current {#services}
+
+```bash
+curl -sS -X POST "https://network.ergoly.ai/api/v1/me/services" \
+  -H "Authorization: Bearer $NETWORK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Local SEO program",
+    "summary": "Listings, pages and reviews for every location.",
+    "price": "$4,500 a month"
+  }'
+```
+
+The answer has the service's `id`, which the calls to change and remove it take. To show that an AI teammate delivers a service, set `teammate` to its name and title.
+
+## Work through requests {#requests}
+
+```bash
+curl -sS "https://network.ergoly.ai/api/v1/me/requests?stage=new" \
+  -H "Authorization: Bearer $NETWORK_KEY"
+```
+
+Reply to the buyer at the `email` on the request. The API sends no message for you. Then move the request to `replied`, `won` or `closed`, with a `note` if you want one. The buyer sees neither.
+
+## Answer suggestions {#suggestions}
+
+Ergoly suggests changes to your page. Set `stage` to `accepted` and the suggested value goes live. Set it to `dismissed` and your page stays as it is; `new` brings a dismissed one back.
+
+```bash
+curl -sS -X PATCH "https://network.ergoly.ai/api/v1/me/suggestions/<id>" \
+  -H "Authorization: Bearer $NETWORK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "stage": "accepted" }'
+```
+
+## See how the page is doing {#analytics}
+
+`GET /me/analytics` takes `days`: 7, 30 or 90. It has requests by day and stage, page views by people and by agents, where views come from, which AI assistants read the page, and clicks on your services' buttons. A number that is not available yet is `null`, not zero.
+
+## An agent that keeps the page current {#agent}
+
+Give the agent a key with `profile:write` and `services:write`, and a routine like this:
+
+1. Read `GET /me/checklist` for what the page is missing.
+2. Read `GET /me/suggestions?stage=new` and bring them to a person to decide.
+3. Fill the gaps with facts the firm has stated, and nothing else.
+4. Read `GET /me/activity` to confirm what changed.
+
+<Columns cols={2}>
+  <Card title="MCP server" href="/network/mcp">Give the same tools to an AI assistant.</Card>
+  <Card title="Errors and paging" href="/network/errors">Codes, cursors and safe retries.</Card>
+</Columns>

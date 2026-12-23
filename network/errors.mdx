@@ -1,0 +1,40 @@
+---
+title: "Errors, paging and retries"
+sidebarTitle: "Errors and paging"
+description: "One shape for every error, one for every list, and a header that makes a write safe to send twice."
+---
+
+## Errors {#errors}
+
+Every error has one shape. Branch on `code`; `message` is for a person to read.
+
+```json
+{ "error": { "code": "invalid_request", "message": "…" } }
+```
+
+| Code | Status | What it means |
+| --- | --- | --- |
+| `invalid_request` | 400 | A field is missing or not valid. The message names it. |
+| `invalid_json` | 400 | The body is not JSON. |
+| `invalid_cursor` | 400 | The cursor is not one a list gave you. |
+| `search_required` | 400 | Say what you need in `q`. |
+| `unauthorized` | 401 | The key is missing, not valid, or no longer works. |
+| `insufficient_scope` | 403 | The key works, and cannot do this. |
+| `key_required` | 403 | The list stops here without a firm's key. Search for something narrower. |
+| `not_found` | 404 | There is nothing with that slug or id. |
+| `conflict` | 409 | The change clashes with what is there, such as an address another page holds. |
+| `gone` | 410 | The firm was removed from the Network. |
+| `too_large` | 413 | The body is too big. |
+| `idempotency_key_reused` | 422 | That `Idempotency-Key` was sent before with a different body. |
+| `rate_limited` | 429 | Wait for `Retry-After` seconds. |
+| `internal` | 500 | Something went wrong on our side. Try again. |
+
+## Lists {#lists}
+
+A list answers `items`, `total` and `nextCursor`. Pass `limit`, up to 100, and `cursor` with the last answer's `nextCursor`. When it is `null`, there is nothing more.
+
+## Send a write twice, safely {#idempotency}
+
+Add an `Idempotency-Key` header to a write, with a value of your own for each change. If you send the same call again after a dropped connection, you get the first answer back and nothing is done twice. That answer carries `Idempotency-Replayed: true`.
+
+The two calls that answer with a new key do not take the header, because the answer is a secret.

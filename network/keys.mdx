@@ -1,0 +1,75 @@
+---
+title: "Keys and limits"
+description: "Search with no key, read more with a free one, and give your own agent a key that can do only what you allow."
+---
+
+A key goes in one header, for the API and for MCP:
+
+```text
+Authorization: Bearer <your key>
+```
+
+| Key | What it is for | Firms it reads in a day |
+| --- | --- | --- |
+| None | Any search | 100, shared by everyone at your address |
+| Free key, `enf_…` | A person, or an agent searching for one | 500 once the email is confirmed; until then, as with no key |
+| Firm's key, `enk_…` | Keeping that firm's own page current | 500, shared by the firm's keys |
+
+The API, the MCP server and the pages served to agents as Markdown share one count. A list stops at 100 firms without a firm's key, so narrow the search to see others.
+
+## Get a free key {#free-key}
+
+Get one on [the site](https://network.ergoly.ai/sign-up), or with one call:
+
+```bash
+curl -sS -X POST "https://network.ergoly.ai/api/v1/register" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Jane Doe",
+    "email": "jane@example.com",
+    "lookingFor": "A local SEO firm in Seattle"
+  }'
+```
+
+The key is in `key`, shown once. The person gets an email with a link; when they confirm it was them, the limit goes up and the key stays the same. All the free keys of one confirmed email share one count.
+
+Searches made with a free key are kept with the person's name and email, so an agent asks before getting one. [The privacy page](https://network.ergoly.ai/privacy) says what is kept. To end a key, call `DELETE /api/v1/register` with it.
+
+## Make a key for your firm {#firm-key}
+
+In your dashboard, open **Agents and API** and press **New key**. Name it, choose what it can do, and copy it. It is shown once.
+
+| Scope | In the dashboard | Allows |
+| --- | --- | --- |
+| `profile:write` | Edit the profile | Change the profile; accept and dismiss suggestions |
+| `services:write` | Edit services | Add, change and remove services |
+| `requests:read` | Read requests | Read what buyers sent |
+| `requests:write` | Move requests | Move requests and keep notes |
+| `analytics:read` | Read analytics | Read the page's numbers |
+| `keys:write` | Make and revoke keys | List, make and revoke keys |
+
+Any key of the firm can read its profile, services, suggestions, checklist, activity and people. Give an agent only what its job needs. Each change is logged with the name of the key that made it.
+
+## Make keys with a key {#keys-write}
+
+A key with `keys:write` can make others, for example one for each agent you run:
+
+```bash
+curl -sS -X POST "https://network.ergoly.ai/api/v1/me/keys" \
+  -H "Authorization: Bearer $NETWORK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Services agent", "scopes": ["services:write"] }'
+```
+
+The new key is in `secret`, shown once. It can have only scopes that the key making it has, and never `keys:write`, which a person gives in the dashboard. Whoever manages the page gets an email about each new key.
+
+`DELETE /api/v1/me/keys/{id}` revokes a key. Whatever uses it stops at its next call.
+
+## Calls a minute {#per-minute}
+
+| Counted for | Reads | Changes |
+| --- | --- | --- |
+| One address | 120 | 20 |
+| One firm's key, from every address together | 240 calls in all | |
+
+Every answer carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`. A 429 carries `Retry-After`, the seconds to wait.
