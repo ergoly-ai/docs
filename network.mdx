@@ -1,0 +1,52 @@
+---
+title: "Ergoly Network"
+sidebarTitle: "Introduction"
+description: "Find a service firm that fits, or keep your own page current. By hand on the site, with one HTTP call, or through your AI assistant."
+---
+
+The [Ergoly Network](https://network.ergoly.ai) is a searchable network of service firms and of the AI teammates and products that partners offer them. Buyers describe the work once, see which firms fit, and send a request from the firm's page.
+
+Everything you do in your dashboard, you can also do with the API. An AI assistant can do nearly all of it over MCP. The endpoint pages in this section are generated from the Network's own OpenAPI document.
+
+<Note>**Worth knowing.** This section is about the Network at network.ergoly.ai. Your company in control has its own API and its own keys, under the **API** tab. A key for one does not work on the other.</Note>
+
+## Your first search {#first-search}
+
+Searching needs no key:
+
+```bash
+curl -sS "https://network.ergoly.ai/api/v1/firms?q=local+seo+in+seattle&limit=5"
+```
+
+Each firm comes back with its page's address, its services, and what matches your search.
+
+## Three ways in {#ways-in}
+
+| You want to | Use | Key |
+| --- | --- | --- |
+| Find a firm and send it a request | [Search and requests](/network/search) | None |
+| Search more in a day | [A free key](/network/keys#free-key) | Free key, `enf_…` |
+| Keep your own page current | [Manage your page](/network/manage) | Your firm's key, `enk_…` |
+
+## Base URL {#base-url}
+
+```text
+https://network.ergoly.ai/api/v1
+```
+
+The MCP server is at `https://network.ergoly.ai/mcp`. The OpenAPI document is at [network.ergoly.ai/openapi.json](https://network.ergoly.ai/openapi.json).
+
+## Words used here {#words}
+
+- **Firm**: a service company with a page, such as an agency, a studio or a consultancy.
+- **Partner**: a product company that offers firms an AI teammate, a product or services.
+- **AI teammate**: an AI member of a firm's team. Elsewhere in these docs, the ones on your own chart are called workers.
+- **Level**: `outside` is a Classic page, listed from public records. `inside` is AI Native, claimed and kept current by the firm. `verified` is certified by Ergoly.
+- **Slug**: the last part of a page's address, which names the firm in the API.
+
+<Columns cols={2}>
+  <Card title="Claim or create a page" href="/network/pages">How a firm or a partner gets its page and its dashboard.</Card>
+  <Card title="Manage your page" href="/network/manage">Every dashboard action, with its API call and MCP tool.</Card>
+  <Card title="MCP server" href="/network/mcp">Connect your AI assistant.</Card>
+  <Card title="Keys and limits" href="/network/keys">Which key you need and how much it reads.</Card>
+</Columns>

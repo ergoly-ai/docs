@@ -396,6 +396,87 @@
             ]
           }
         ]
+      },
+      {
+        "tab": "Network",
+        "icon": "globe",
+        "openapi": {
+          "source": "network-openapi.json",
+          "directory": "network/api"
+        },
+        "groups": [
+          {
+            "group": "Ergoly Network",
+            "pages": [
+              "network",
+              "network/pages",
+              "network/search",
+              "network/manage",
+              "network/mcp",
+              "network/keys",
+              "network/errors"
+            ]
+          },
+          {
+            "group": "Find a firm",
+            "pages": [
+              "GET /api/v1/firms",
+              "GET /api/v1/firms/{slug}",
+              "POST /api/v1/firms/{slug}/requests",
+              "GET /api/v1/teammates",
+              "GET /api/v1/teammates/{slug}"
+            ]
+          },
+          {
+            "group": "Free key",
+            "pages": [
+              "POST /api/v1/register",
+              "DELETE /api/v1/register"
+            ]
+          },
+          {
+            "group": "Your page",
+            "pages": [
+              "GET /api/v1/me/firm",
+              "PATCH /api/v1/me/firm",
+              "GET /api/v1/me/checklist",
+              "GET /api/v1/me/analytics",
+              "GET /api/v1/me/activity",
+              "GET /api/v1/me/people",
+              {
+                "group": "Services",
+                "pages": [
+                  "GET /api/v1/me/services",
+                  "POST /api/v1/me/services",
+                  "PATCH /api/v1/me/services/{id}",
+                  "DELETE /api/v1/me/services/{id}"
+                ]
+              },
+              {
+                "group": "Requests",
+                "pages": [
+                  "GET /api/v1/me/requests",
+                  "PATCH /api/v1/me/requests/{id}"
+                ]
+              },
+              {
+                "group": "Suggestions",
+                "pages": [
+                  "GET /api/v1/me/suggestions",
+                  "PATCH /api/v1/me/suggestions/{id}"
+                ]
+              },
+              {
+                "group": "Keys",
+                "pages": [
+                  "GET /api/v1/me/keys",
+                  "POST /api/v1/me/keys",
+                  "DELETE /api/v1/me/keys/{id}"
+                ]
+              }
+            ]
+          }
+        ]
       }
     ]
   },

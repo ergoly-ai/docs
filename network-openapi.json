@@ -1,0 +1,4259 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Ergoly Network API",
+    "version": "1.0.0",
+    "description": "Find a service firm that fits, read what it offers, and send it a request. A firm's own agent keeps the firm's page current with the firm's key.\n\nReads need no key. Every error is `{ \"error\": { \"code\", \"message\" } }`. Lists take `cursor` and `limit` and return `items`, `total` and `nextCursor`. Every response carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`; a 429 carries `Retry-After`. Without a key firms are found by a search, and a list stops at 100 firms; a firm's key, sent as \"Authorization: Bearer <key>\", lifts both. One address reads up to 100 firms a day with no key. A free key, from one call to `POST /api/v1/register`, raises that to 500 once its person confirms their email; until then it counts as no key. A firm's keys read 500. How an agent gets one: https://network.ergoly.ai/auth.md. The same tools are on the MCP server at `/mcp`."
+  },
+  "servers": [
+    {
+      "url": "https://network.ergoly.ai"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Find",
+      "description": "Search firms and AI teammates, and send a firm a request. No key."
+    },
+    {
+      "name": "Your firm",
+      "description": "A firm's own page, services, requests and suggestions. Needs the firm's key."
+    }
+  ],
+  "paths": {
+    "/api/v1/firms": {
+      "get": {
+        "operationId": "searchFirms",
+        "summary": "Search firms",
+        "description": "Free text, as a buyer would say it: the need, and any of a place, a budget, how to talk and when to start. \"local SEO in Seattle, $3,000 a month, Slack\". With `q`, each firm carries `match`, `fit` and `offer`: how it answers each part of the search. The closest fit is first; nobody pays to be first. Without a firm's key, `q` is needed (400 `search_required`).",
+        "tags": [
+          "Find"
+        ],
+        "security": [
+          {},
+          {
+            "freeKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "What is needed, in plain words. Needed unless a firm's key is sent.",
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "description": "Only firms at this level.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "outside",
+                "inside",
+                "verified"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The `nextCursor` of the page before.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many to return.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 24
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Firm"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "How many there are in all."
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Send as `cursor` for the next page; null on the last."
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "nextCursor"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/firms/{slug}": {
+      "get": {
+        "operationId": "getFirm",
+        "summary": "Read one firm",
+        "description": "The firm with every service in full, its people and its AI teammates.",
+        "tags": [
+          "Find"
+        ],
+        "security": [
+          {},
+          {
+            "freeKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "The firm's slug.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Firm"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such firm.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The firm was removed from the network.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/register": {
+      "post": {
+        "operationId": "register",
+        "summary": "Get a free key",
+        "description": "One call, no sign-in. Searching needs no key: this raises the limit from 100 firms a day to 500, once the person confirms their email from the link we send. Until then the key counts as no key. Call it only when the person has agreed, with their real name and email. The key is shown once. What is searched for with it is kept with their name and email. Five keys a day from one address.",
+        "tags": [
+          "Find"
+        ],
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "description": "The person's name."
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 200,
+                    "description": "The person's email. A link to confirm it goes there."
+                  },
+                  "lookingFor": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600,
+                    "description": "What they are looking for, in plain words."
+                  }
+                },
+                "required": [
+                  "name",
+                  "email",
+                  "lookingFor"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "description": "The free key. Shown this once."
+                    },
+                    "firmsPerDay": {
+                      "type": "integer",
+                      "description": "Firms the key reads in a day now."
+                    },
+                    "firmsPerDayOnceConfirmed": {
+                      "type": "integer",
+                      "description": "And once the person confirms their email."
+                    },
+                    "confirmationEmail": {
+                      "type": "string",
+                      "enum": [
+                        "sent",
+                        "not_sent"
+                      ],
+                      "description": "Whether the email with the confirming link went out."
+                    },
+                    "next": {
+                      "type": "string",
+                      "description": "What to do next."
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "firmsPerDay",
+                    "firmsPerDayOnceConfirmed",
+                    "confirmationEmail",
+                    "next"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "endFreeKey",
+        "summary": "End a free key",
+        "description": "The key sent stops working.",
+        "tags": [
+          "Find"
+        ],
+        "security": [
+          {
+            "freeKey": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ended": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No free key, or one that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/firms/{slug}/requests": {
+      "post": {
+        "operationId": "sendRequest",
+        "summary": "Send a firm a request",
+        "description": "A buyer's request to buy a service, or a partner's request to resell one. The firm replies by email; for a firm that has not claimed its page, the network passes the request on.",
+        "tags": [
+          "Find"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "The firm's slug.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Any value of yours, unique to this write. Sent again with the same body, the first answer comes back and nothing is written twice.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "buyer",
+                      "partner"
+                    ],
+                    "description": "\"buyer\" to buy a service; \"partner\" to resell one."
+                  },
+                  "service": {
+                    "type": "string",
+                    "maxLength": 160,
+                    "description": "The name of the firm's service this is about."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "description": "Who is asking."
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 200,
+                    "description": "Where the firm replies."
+                  },
+                  "company": {
+                    "type": "string",
+                    "maxLength": 160
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000,
+                    "description": "What is needed, in plain words."
+                  }
+                },
+                "required": [
+                  "kind",
+                  "name",
+                  "email",
+                  "message"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such firm.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was used before with a different body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teammates": {
+      "get": {
+        "operationId": "searchTeammates",
+        "summary": "Search AI teammates",
+        "description": "What partners offer: AI teammates a firm hires, products it uses, and services.",
+        "tags": [
+          "Find"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "What it should do, or the kind of firm it is for.",
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The `nextCursor` of the page before.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many to return.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 24
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Teammate"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "How many there are in all."
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Send as `cursor` for the next page; null on the last."
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "nextCursor"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/teammates/{slug}": {
+      "get": {
+        "operationId": "getTeammate",
+        "summary": "Read one AI teammate",
+        "tags": [
+          "Find"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "The AI teammate's slug.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Teammate"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such AI teammate.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/firm": {
+      "get": {
+        "operationId": "getMyFirm",
+        "summary": "Read your firm",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Firm"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateMyFirm",
+        "summary": "Change your profile",
+        "description": "Send only the fields to change. null clears a field. `slug` moves the page to a free address; the old one keeps leading to it.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "profile:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Any value of yours, unique to this write. Sent again with the same body, the first answer comes back and nothing is written twice.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "description": "The firm's name."
+                  },
+                  "kind": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 120,
+                    "description": "What the firm is, in its own words: \"SEO studio\", \"GTM Engineering Consultancy\"."
+                  },
+                  "noun": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 40,
+                    "description": "The one word the firm uses for itself: Agency, Studio, Consultancy, Firm, Practice."
+                  },
+                  "tagline": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200,
+                    "description": "One line under the name."
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 2000,
+                    "description": "A short paragraph about the firm."
+                  },
+                  "location": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 120,
+                    "description": "Where the firm is: a city, a region, or \"Remote\"."
+                  },
+                  "team": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 120,
+                    "description": "The team in words: \"14 people, 2 AI teammates\"."
+                  },
+                  "headcount": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 1000000,
+                    "description": "How many people work there."
+                  },
+                  "leader": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "description": "Who leads the firm.",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      "teammate": {
+                        "type": "boolean",
+                        "description": "true when the leader is an AI teammate."
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "solo": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "description": "For a solo practice: the one person a buyer works with.",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      "photo": {
+                        "type": "string",
+                        "maxLength": 300
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "price": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 120,
+                    "description": "Budgets starting at, in the firm's words: \"$3,000 a month\"."
+                  },
+                  "rate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 120,
+                    "description": "Hourly rate, in the firm's words."
+                  },
+                  "minimum": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 120,
+                    "description": "Smallest project the firm takes."
+                  },
+                  "budgetLevel": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 3,
+                    "description": "Budget on a scale of 1 to 3."
+                  },
+                  "starts": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 60,
+                    "description": "How soon work can start: \"Today\", \"Next week\"."
+                  },
+                  "paceLevel": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 4,
+                    "description": "How soon work can start: 1 today, 2 within a week, 3 within a month, 4 later."
+                  },
+                  "worksIn": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "maxItems": 10,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "description": "How the firm talks with buyers: Slack, Email, Meetings, Phone, In person."
+                  },
+                  "bestFor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200,
+                    "description": "Who the firm is the best fit for."
+                  },
+                  "site": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200,
+                    "description": "The firm's own website."
+                  },
+                  "cover": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 300,
+                    "description": "The firm's own picture: a URL."
+                  },
+                  "color": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 20,
+                    "description": "The firm's logo color, as a hex value."
+                  },
+                  "crew": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "maxItems": 50,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "title": {
+                          "type": "string",
+                          "maxLength": 120
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "The AI teammates the firm names, each with a name and a title."
+                  },
+                  "offerName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 80,
+                    "description": "Partner pages only. The name of the AI teammate or product, where it is not the partner's own."
+                  },
+                  "runs": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 120,
+                    "description": "Partner pages only. What the AI teammate runs, or where the product works: \"GitHub and Slack\"."
+                  },
+                  "helps": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "maxItems": 20,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "description": "Partner pages only. The kinds of work it helps with."
+                  },
+                  "steps": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "maxItems": 6,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "body": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "body"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Partner pages only. How a firm starts with it, in order."
+                  },
+                  "about": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 200,
+                    "description": "Partner pages only. The partner company in one line."
+                  },
+                  "facts": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "maxItems": 8,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Partner pages only. Facts about the partner, each a label and a value."
+                  },
+                  "slug": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 60,
+                    "description": "The page's address, the part after /f/ or /teammates/: lower-case letters, numbers and single hyphens. It must be free. The old address keeps leading to the page."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Firm"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/services": {
+      "get": {
+        "operationId": "listMyServices",
+        "summary": "List your services",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Service"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "How many there are in all."
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Send as `cursor` for the next page; null on the last."
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "nextCursor"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "addMyService",
+        "summary": "Add a service",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "services:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Any value of yours, unique to this write. Sent again with the same body, the first answer comes back and nothing is written twice.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "description": "The service's name."
+                  },
+                  "summary": {
+                    "type": "string",
+                    "maxLength": 600,
+                    "description": "What the buyer gets, in a sentence or two."
+                  },
+                  "price": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 120,
+                    "description": "The price in the firm's words: \"$4,500 a month\"."
+                  },
+                  "delivery": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 160,
+                    "description": "How it reaches the buyer: \"In your Slack\"."
+                  },
+                  "cta": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 40,
+                    "description": "The words on its button, when not the default."
+                  },
+                  "url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 300,
+                    "description": "The page for it on the firm's own site."
+                  },
+                  "teammate": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "description": "The AI teammate who delivers it.",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 120
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Service"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/services/{id}": {
+      "patch": {
+        "operationId": "updateMyService",
+        "summary": "Change a service",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "services:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The service's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Any value of yours, unique to this write. Sent again with the same body, the first answer comes back and nothing is written twice.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "description": "The service's name."
+                  },
+                  "summary": {
+                    "type": "string",
+                    "maxLength": 600,
+                    "description": "What the buyer gets, in a sentence or two."
+                  },
+                  "price": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 120,
+                    "description": "The price in the firm's words: \"$4,500 a month\"."
+                  },
+                  "delivery": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 160,
+                    "description": "How it reaches the buyer: \"In your Slack\"."
+                  },
+                  "cta": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 40,
+                    "description": "The words on its button, when not the default."
+                  },
+                  "url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 300,
+                    "description": "The page for it on the firm's own site."
+                  },
+                  "teammate": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "description": "The AI teammate who delivers it.",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 120
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Service"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such service.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removeMyService",
+        "summary": "Remove a service",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "services:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The service's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Any value of yours, unique to this write. Sent again with the same body, the first answer comes back and nothing is written twice.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "removed": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such service.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/requests": {
+      "get": {
+        "operationId": "listMyRequests",
+        "summary": "List requests sent to you",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "requests:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "stage",
+            "in": "query",
+            "required": false,
+            "description": "Only requests at this stage.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "new",
+                "replied",
+                "won",
+                "closed"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The `nextCursor` of the page before.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many to return.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 24
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Request"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "How many there are in all."
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Send as `cursor` for the next page; null on the last."
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "nextCursor"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/requests/{id}": {
+      "patch": {
+        "operationId": "updateMyRequest",
+        "summary": "Move a request to a stage",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "requests:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The request's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Any value of yours, unique to this write. Sent again with the same body, the first answer comes back and nothing is written twice.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "stage": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "replied",
+                      "won",
+                      "closed"
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Request"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/suggestions": {
+      "get": {
+        "operationId": "listMySuggestions",
+        "summary": "List what Ergoly suggests you change",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "stage",
+            "in": "query",
+            "required": false,
+            "description": "Only suggestions at this stage.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "new",
+                "accepted",
+                "dismissed"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The `nextCursor` of the page before.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many to return.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 24
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Suggestion"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "How many there are in all."
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Send as `cursor` for the next page; null on the last."
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "nextCursor"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/suggestions/{id}": {
+      "patch": {
+        "operationId": "updateMySuggestion",
+        "summary": "Accept or dismiss a suggestion",
+        "description": "Accepting publishes the suggested value to your page.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "profile:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The suggestion's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Any value of yours, unique to this write. Sent again with the same body, the first answer comes back and nothing is written twice.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "stage": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "accepted",
+                      "dismissed"
+                    ]
+                  }
+                },
+                "required": [
+                  "stage"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Suggestion"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such suggestion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The suggestion was already accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/analytics": {
+      "get": {
+        "operationId": "getMyAnalytics",
+        "summary": "Read how your page did",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "analytics:read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "The period.",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                7,
+                30,
+                90
+              ],
+              "default": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Analytics"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/checklist": {
+      "get": {
+        "operationId": "getMyChecklist",
+        "summary": "Read what your page is missing",
+        "description": "What readers look for on a page like yours, and whether yours says it yet.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Check"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "How many there are in all."
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Send as `cursor` for the next page; null on the last."
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "nextCursor"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/activity": {
+      "get": {
+        "operationId": "listMyActivity",
+        "summary": "List what changed on your page",
+        "description": "Every change, newest first, and whether a person, a key, Ergoly or a buyer made it.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The `nextCursor` of the page before.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many to return.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 24
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Activity"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "How many there are in all."
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Send as `cursor` for the next page; null on the last."
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "nextCursor"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/people": {
+      "get": {
+        "operationId": "listMyPeople",
+        "summary": "List who can open your dashboard",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Person"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "How many there are in all."
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Send as `cursor` for the next page; null on the last."
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "nextCursor"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/keys": {
+      "get": {
+        "operationId": "listMyKeys",
+        "summary": "List your keys",
+        "description": "Revoked keys are here too, with the time in `revokedAt`. A key itself is shown only when it is made.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "keys:write"
+            ]
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Key"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "How many there are in all."
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Send as `cursor` for the next page; null on the last."
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "nextCursor"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createMyKey",
+        "summary": "Make a key",
+        "description": "The new key can do only what the key making it can do. It never gets `keys:write`: a person gives that in the dashboard. `secret` is the key, shown this once. The person who manages the page is emailed. It takes no `Idempotency-Key`, since the answer is a secret.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "keys:write"
+            ]
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "description": "What the key is for, so it can be told from the next one."
+                  },
+                  "scopes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "profile:write",
+                        "services:write",
+                        "requests:read",
+                        "requests:write",
+                        "analytics:read",
+                        "keys:write"
+                      ]
+                    },
+                    "description": "What the key can do: only what the key making it can do, and never `keys:write`."
+                  }
+                },
+                "required": [
+                  "name",
+                  "scopes"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewKey"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/keys/{id}": {
+      "delete": {
+        "operationId": "revokeMyKey",
+        "summary": "Revoke a key",
+        "description": "Whatever uses the key stops at its next call. A key can revoke itself.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "keys:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The key's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Any value of yours, unique to this write. Sent again with the same body, the first answer comes back and nothing is written twice.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revoked": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Firm": {
+        "type": "object",
+        "description": "A firm. A field the firm has not given is left out; read a missing field as not known.",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "The firm's address in the network."
+          },
+          "url": {
+            "type": "string",
+            "description": "Its page."
+          },
+          "page": {
+            "type": "string",
+            "enum": [
+              "firm",
+              "partner"
+            ],
+            "description": "`firm` for a service firm. `partner` for a partner, which a search for firms never returns: read what it offers as an AI teammate."
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "outside",
+              "inside",
+              "verified"
+            ],
+            "description": "A partner has none. outside is a Classic firm; inside is AI Native; verified is Verified AI Native."
+          },
+          "levelLabel": {
+            "type": "string",
+            "description": "The level with what the firm calls itself: \"Verified AI Native Studio\". \"Partner\" for a partner."
+          },
+          "kind": {
+            "type": "string",
+            "description": "What the firm is, in its own words."
+          },
+          "noun": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "team": {
+            "type": "string",
+            "description": "The team in words."
+          },
+          "headcount": {
+            "type": "integer"
+          },
+          "leader": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "teammate": {
+                "type": "boolean",
+                "description": "true when the leader is an AI teammate."
+              },
+              "photo": {
+                "type": "string",
+                "description": "Their portrait, a path on this site."
+              }
+            }
+          },
+          "solo": {
+            "type": "object",
+            "description": "For a solo practice, the person a buyer works with.",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "photo": {
+                "type": "string"
+              }
+            }
+          },
+          "price": {
+            "type": "string",
+            "description": "Budgets starting at, in the firm's words."
+          },
+          "rate": {
+            "type": "string"
+          },
+          "minimum": {
+            "type": "string"
+          },
+          "budgetLevel": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "starts": {
+            "type": "string",
+            "description": "How soon work can start."
+          },
+          "paceLevel": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "description": "1 today, 2 within a week, 3 within a month, 4 later."
+          },
+          "worksIn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "How the firm talks with buyers: Slack, Email, Meetings."
+          },
+          "bestFor": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string",
+            "description": "The firm's own website."
+          },
+          "llmsTxt": {
+            "type": "boolean",
+            "description": "true when the firm's site publishes an llms.txt."
+          },
+          "logo": {
+            "type": "object",
+            "description": "The firm's own logo: a path on this site and its size. `wordmark` is the name to set beside it.",
+            "properties": {
+              "src": {
+                "type": "string"
+              },
+              "width": {
+                "type": "integer"
+              },
+              "height": {
+                "type": "integer"
+              },
+              "wordmark": {
+                "type": "string"
+              },
+              "ground": {
+                "type": "string",
+                "description": "dark when the logo has light lettering."
+              },
+              "fill": {
+                "type": "string",
+                "description": "The background color of the file, when it is not transparent."
+              }
+            }
+          },
+          "cover": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "What the firm API addresses this service by."
+                },
+                "name": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "string",
+                  "description": "In the firm's words."
+                },
+                "delivery": {
+                  "type": "string",
+                  "description": "How it reaches the buyer."
+                },
+                "teammate": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "title"
+                  ],
+                  "description": "The AI teammate who delivers it."
+                },
+                "cta": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "description": "The page for it on the firm's site."
+                },
+                "detail": {
+                  "type": "object",
+                  "description": "The firm's longer wording: body, audience, deliverables, tiers; `ai`, where its page says AI is in it; `categories`, the kinds of work it is filed under."
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          },
+          "teammates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "title"
+              ]
+            },
+            "description": "The AI teammates the firm names."
+          },
+          "offering": {
+            "type": "string",
+            "enum": [
+              "teammate",
+              "product",
+              "services"
+            ],
+            "description": "On a partner: what it offers."
+          },
+          "offerName": {
+            "description": "Partner pages only. The name of the AI teammate or product, where it is not the partner's own."
+          },
+          "runs": {
+            "description": "Partner pages only. What the AI teammate runs, or where the product works: \"GitHub and Slack\"."
+          },
+          "helps": {
+            "description": "Partner pages only. The kinds of work it helps with."
+          },
+          "steps": {
+            "description": "Partner pages only. How a firm starts with it, in order."
+          },
+          "about": {
+            "description": "Partner pages only. The partner company in one line."
+          },
+          "facts": {
+            "description": "Partner pages only. Facts about the partner, each a label and a value."
+          },
+          "match": {
+            "type": "object",
+            "description": "Only with a search: each part of the search this firm answers, as a fit (yes) or a difference (no). A part left out is not known.",
+            "properties": {
+              "service": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              "place": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              "budget": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              "starts": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              "comm": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              }
+            }
+          },
+          "fit": {
+            "type": "object",
+            "description": "Only with a search: the firm's own values that fit, differ, or are not known.",
+            "properties": {
+              "yes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "no": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unknown": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "offer": {
+            "type": "string",
+            "description": "Only with a search: the service of theirs that answers it."
+          },
+          "people": {
+            "type": "array",
+            "description": "On one firm read in full.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "leader",
+                    "solo",
+                    "member"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "photo": {
+                  "type": "string"
+                },
+                "aiTeammate": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "claimed": {
+            "type": "boolean",
+            "description": "On one firm read in full: whether the firm keeps this page itself."
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "On one firm read in full."
+          }
+        },
+        "required": [
+          "slug",
+          "url",
+          "page",
+          "name",
+          "levelLabel",
+          "services",
+          "teammates"
+        ]
+      },
+      "Service": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "What the firm API addresses this service by."
+          },
+          "name": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string",
+            "description": "In the firm's words."
+          },
+          "delivery": {
+            "type": "string",
+            "description": "How it reaches the buyer."
+          },
+          "teammate": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "title"
+            ],
+            "description": "The AI teammate who delivers it."
+          },
+          "cta": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "The page for it on the firm's site."
+          },
+          "detail": {
+            "type": "object",
+            "description": "The firm's longer wording: body, audience, deliverables, tiers; `ai`, where its page says AI is in it; `categories`, the kinds of work it is filed under."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "Teammate": {
+        "type": "object",
+        "description": "What a partner offers: an AI teammate, which a firm hires and which joins its org chart on Ergoly; with `kind` of `product`, a product the firm uses; or with `kind` of `services`, the partner's services, asked for with a request to its slug. A field the partner has not given is left out.",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "product",
+              "services"
+            ],
+            "description": "`product` for a partner's product, `services` for its services. Left out for an AI teammate."
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "What the firm API addresses this service by."
+                },
+                "name": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "string",
+                  "description": "In the firm's words."
+                },
+                "delivery": {
+                  "type": "string",
+                  "description": "How it reaches the buyer."
+                },
+                "teammate": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "title"
+                  ],
+                  "description": "The AI teammate who delivers it."
+                },
+                "cta": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "description": "The page for it on the firm's site."
+                },
+                "detail": {
+                  "type": "object",
+                  "description": "The firm's longer wording: body, audience, deliverables, tiers; `ai`, where its page says AI is in it; `categories`, the kinds of work it is filed under."
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          },
+          "logo": {
+            "type": "object",
+            "description": "The partner's own logo: a path on this site and its size."
+          },
+          "name": {
+            "type": "string"
+          },
+          "maker": {
+            "type": "string",
+            "description": "The partner who made or trained it."
+          },
+          "title": {
+            "type": "string"
+          },
+          "line": {
+            "type": "string",
+            "description": "What it does."
+          },
+          "runs": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          },
+          "worksFor": {
+            "type": "string",
+            "description": "The kind of firm it suits."
+          },
+          "cover": {
+            "type": "string",
+            "description": "Its maker's own picture of it, when given."
+          },
+          "color": {
+            "type": "string"
+          },
+          "lead": {
+            "type": "string"
+          },
+          "helps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "steps": {
+            "type": "array",
+            "description": "How a firm starts using a product.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "about": {
+            "type": "object"
+          },
+          "match": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no"
+            ]
+          }
+        },
+        "required": [
+          "slug",
+          "url",
+          "name",
+          "maker"
+        ]
+      },
+      "Request": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "firm": {
+            "type": "string",
+            "description": "The firm's slug."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "partner"
+            ]
+          },
+          "service": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "new",
+              "replied",
+              "won",
+              "closed"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "description": "The firm's own note."
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "firm",
+          "kind",
+          "stage",
+          "createdAt"
+        ]
+      },
+      "RequestReceipt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "firm": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "buyer",
+              "partner"
+            ]
+          },
+          "service": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "new",
+              "replied",
+              "won",
+              "closed"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "firm",
+          "kind",
+          "stage",
+          "createdAt"
+        ]
+      },
+      "Suggestion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "firm": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string",
+            "description": "What to change: a profile field, or service.add, service.update or service.remove."
+          },
+          "value": {
+            "description": "The value suggested for it. For a service: the new service; its id and what changes; or its id and name."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why Ergoly suggests it."
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "new",
+              "accepted",
+              "dismissed"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "firm",
+          "field",
+          "stage"
+        ]
+      },
+      "Analytics": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "enum": [
+              7,
+              30,
+              90
+            ]
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "views": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Page views in the period; null when the count is not available."
+          },
+          "requests": {
+            "type": "integer"
+          },
+          "requestsByStage": {
+            "type": "object",
+            "properties": {
+              "new": {
+                "type": "integer"
+              },
+              "replied": {
+                "type": "integer"
+              },
+              "won": {
+                "type": "integer"
+              },
+              "closed": {
+                "type": "integer"
+              }
+            }
+          },
+          "byDay": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "requests": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "date",
+                "requests"
+              ]
+            }
+          },
+          "suggestions": {
+            "type": "object",
+            "properties": {
+              "new": {
+                "type": "integer"
+              },
+              "accepted": {
+                "type": "integer"
+              },
+              "dismissed": {
+                "type": "integer"
+              }
+            }
+          },
+          "viewsByDay": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Page views each day, people and agents apart; null when the count is not available, as are the three below.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "people": {
+                  "type": "integer"
+                },
+                "agents": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "sources": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Where views come from.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "views": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "assistants": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "The AI assistants that read the page, and the visits that came from their answers.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "readAs": {
+                  "type": "string"
+                },
+                "reads": {
+                  "type": "integer"
+                },
+                "visits": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "clicks": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Clicks on the services' buttons.",
+            "properties": {
+              "buy": {
+                "type": "integer"
+              },
+              "resell": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "required": [
+          "days",
+          "from",
+          "to",
+          "views",
+          "requests",
+          "requestsByStage",
+          "byDay"
+        ]
+      },
+      "Check": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "What readers look for."
+          },
+          "hint": {
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean",
+            "description": "Whether the page says it."
+          }
+        },
+        "required": [
+          "label",
+          "done"
+        ]
+      },
+      "Activity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "description": "When, in UTC."
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "person",
+              "key",
+              "ergoly",
+              "buyer"
+            ],
+            "description": "Who made the change: a person at the firm, one of its keys, Ergoly, or a buyer who sent a request."
+          },
+          "key": {
+            "type": "string",
+            "description": "The key's name, when a key made it."
+          },
+          "action": {
+            "type": "string",
+            "description": "A fixed word for the kind of change: profile.updated, service.added, request.sent."
+          },
+          "what": {
+            "type": "string",
+            "description": "The same in a sentence."
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "by",
+          "action",
+          "what"
+        ]
+      },
+      "Person": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "role"
+        ]
+      },
+      "Key": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "How the key starts, to tell keys apart."
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "profile:write",
+                "services:write",
+                "requests:read",
+                "requests:write",
+                "analytics:read",
+                "keys:write"
+              ]
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "lastUsedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revokedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "prefix",
+          "scopes",
+          "createdAt",
+          "lastUsedAt",
+          "revokedAt"
+        ]
+      },
+      "NewKey": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "How the key starts, to tell keys apart."
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "profile:write",
+                "services:write",
+                "requests:read",
+                "requests:write",
+                "analytics:read",
+                "keys:write"
+              ]
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "lastUsedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revokedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "secret": {
+            "type": "string",
+            "description": "The key. Shown this once: keep it somewhere safe."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "prefix",
+          "scopes",
+          "createdAt",
+          "lastUsedAt",
+          "revokedAt",
+          "secret"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "A fixed word for the kind of error: not_found, invalid_request, unauthorized, insufficient_scope, rate_limited."
+              },
+              "message": {
+                "type": "string",
+                "description": "A sentence a person can read."
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "freeKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A free key, from `POST /api/v1/register`. It finds and reads firms, and changes nothing. With a confirmed email it raises the daily limit."
+      },
+      "firmKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A firm's key, made in its dashboard under Agents and API. Each key is limited to scopes: profile:write, services:write, requests:read, requests:write, analytics:read, keys:write. Every write is logged with the key that made it."
+      }
+    }
+  }
+}

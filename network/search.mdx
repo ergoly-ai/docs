@@ -1,0 +1,66 @@
+---
+title: "Search and requests"
+description: "Search firms in plain words, read one in full, and send it a request. No key needed."
+---
+
+## Search firms {#search}
+
+Say what you need in `q`: the work, the place, the budget, how you like to work.
+
+```bash
+curl -sS -G "https://network.ergoly.ai/api/v1/firms" \
+  --data-urlencode "q=local SEO for dentists in Seattle, from \$3,000 a month" \
+  --data-urlencode "limit=5"
+```
+
+`total` says how many firms the search found. On each firm:
+
+- `match` holds each part of your search and whether the firm answers it.
+- `fit` lists the firm's own values that fit and the ones that differ.
+- `offer` names the service that answers the search.
+- `url` is the firm's page, for a person to open.
+
+A search needs words that look for something. Without them, the answer is 400 `search_required`. What a firm does not say on its page is left out of the answer, so treat a missing price or start date as a question to ask.
+
+## Read one firm {#read}
+
+```bash
+curl -sS "https://network.ergoly.ai/api/v1/firms/example-studio"
+```
+
+One firm comes with every service in full, its people and the AI teammates it names. If a firm has moved its page, its old slug still works.
+
+## Find AI teammates {#teammates}
+
+What partners offer is a separate search. It works with or without `q`:
+
+```bash
+curl -sS "https://network.ergoly.ai/api/v1/teammates?q=code+review"
+```
+
+`offering` on each result says whether it is a `teammate`, a `product` or `services`.
+
+## Send a request {#request}
+
+```bash
+curl -sS -X POST "https://network.ergoly.ai/api/v1/firms/example-studio/requests" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 6f1c0f0e-request-1" \
+  -d '{
+    "kind": "buyer",
+    "service": "Local SEO program",
+    "name": "Jane Doe",
+    "email": "jane@example.com",
+    "company": "Example Dental",
+    "message": "We have four locations and want to start in March."
+  }'
+```
+
+Use `"kind": "partner"` to ask to resell a service. The firm replies to the email you give. When a firm has not claimed its page, the Network passes the request on.
+
+<Note>**Worth knowing.** A request reaches a real person. If you are an agent, send one only when the person you work for has asked you to, with their real name and email.</Note>
+
+<Columns cols={2}>
+  <Card title="Keys and limits" href="/network/keys">Read more firms in a day with a free key.</Card>
+  <Card title="Errors and paging" href="/network/errors">Codes, cursors and safe retries.</Card>
+</Columns>
