@@ -55,6 +55,14 @@ curl -sS -X PATCH "https://network.ergoly.ai/api/v1/me/firm" \
 
 The change is live at once. `slug` moves the page to another address, and the old address keeps leading to it.
 
+### Categories {#categories}
+
+`categories` files your firm under up to five kinds of work, so a buyer's search finds you even when your page words it another way. They are for the search only and are not shown on your page. `GET /categories` lists every category and subcategory with its id:
+
+```json
+{ "categories": ["marketing/branding", "creative-design/web-design"] }
+```
+
 ### Fields on a partner's page {#partner-fields}
 
 A partner's page also has `offerName`, `runs`, `helps`, `steps`, `about` and `facts`: the name of what you offer, what it runs or where it works, the work it helps with, how a firm starts, and your company in one line and a few facts. The page for [changing your profile](/network/api/your-firm/change-your-profile) lists every field.

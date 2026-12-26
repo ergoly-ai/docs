@@ -750,6 +750,103 @@
         }
       }
     },
+    "/api/v1/categories": {
+      "get": {
+        "operationId": "listCategories",
+        "summary": "List the categories",
+        "description": "What a firm can be filed under so that the search finds it: categories, each with its subcategories. Set `categories` on your profile to up to five of these ids. No page shows them.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "What a firm's `categories` holds."
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "subcategories": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "description": "What a firm's `categories` holds."
+                                },
+                                "label": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "max": {
+                      "type": "integer",
+                      "description": "How many a firm may have."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/firm": {
       "get": {
         "operationId": "getMyFirm",
@@ -769,7 +866,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Firm"
+                  "$ref": "#/components/schemas/OwnFirm"
                 }
               }
             }
@@ -1043,6 +1140,182 @@
                     "maxLength": 200,
                     "description": "Who the firm is the best fit for."
                   },
+                  "categories": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "maxItems": 5,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "marketing",
+                        "marketing/advertising",
+                        "marketing/branding",
+                        "marketing/public-relations",
+                        "marketing/market-research",
+                        "marketing/marketing-strategy",
+                        "marketing/media-planning-buying",
+                        "marketing/event-marketing",
+                        "marketing/event-management",
+                        "marketing/direct-marketing",
+                        "marketing/product-marketing",
+                        "marketing/sports-marketing",
+                        "marketing/fractional-cmo",
+                        "digital-marketing",
+                        "digital-marketing/seo",
+                        "digital-marketing/ai-search",
+                        "digital-marketing/pay-per-click",
+                        "digital-marketing/social-media",
+                        "digital-marketing/content-marketing",
+                        "digital-marketing/email-marketing",
+                        "digital-marketing/digital-strategy",
+                        "digital-marketing/conversion-optimization",
+                        "digital-marketing/ecommerce-marketing",
+                        "digital-marketing/app-marketing",
+                        "digital-marketing/affiliate-marketing",
+                        "digital-marketing/performance-marketing",
+                        "digital-marketing/demand-generation",
+                        "digital-marketing/account-based-marketing",
+                        "digital-marketing/video-marketing",
+                        "digital-marketing/sms-marketing",
+                        "digital-marketing/blockchain-marketing",
+                        "creative-design",
+                        "creative-design/web-design",
+                        "creative-design/ux-ui-design",
+                        "creative-design/graphic-design",
+                        "creative-design/logo-design",
+                        "creative-design/print-design",
+                        "creative-design/packaging-design",
+                        "creative-design/product-design",
+                        "creative-design/interior-design",
+                        "creative-design/architecture",
+                        "creative-design/lighting-design",
+                        "creative-design/out-of-home-design",
+                        "creative-design/video-production",
+                        "creative-design/broadcast-video",
+                        "creative-design/audio-production",
+                        "creative-design/photography",
+                        "creative-design/commercial-printing",
+                        "it-services",
+                        "it-services/managed-it-services",
+                        "it-services/cybersecurity",
+                        "it-services/cloud-consulting",
+                        "it-services/data-analytics",
+                        "it-services/crm-consulting",
+                        "it-services/erp-consulting",
+                        "it-services/content-management-systems",
+                        "it-services/unified-communications",
+                        "it-services/it-strategy-consulting",
+                        "it-services/it-staff-augmentation",
+                        "software-development",
+                        "software-development/custom-software",
+                        "software-development/mobile-apps",
+                        "software-development/web-development",
+                        "software-development/ecommerce-development",
+                        "software-development/ai-development",
+                        "software-development/ar-vr-development",
+                        "software-development/iot-development",
+                        "software-development/blockchain-development",
+                        "software-development/software-testing",
+                        "software-development/application-support",
+                        "software-development/app-modernization",
+                        "software-development/process-automation",
+                        "software-development/api-development",
+                        "software-development/devops",
+                        "software-development/low-code-development",
+                        "business-services",
+                        "business-services/business-consulting",
+                        "business-services/call-centers",
+                        "business-services/customer-service-outsourcing",
+                        "business-services/back-office-outsourcing",
+                        "business-services/sales-outsourcing",
+                        "business-services/corporate-training",
+                        "business-services/translation",
+                        "business-services/interpretation",
+                        "business-services/transcription",
+                        "business-services/content-writing",
+                        "business-services/document-management",
+                        "business-services/data-annotation",
+                        "business-services/content-moderation",
+                        "business-services/compliance-consulting",
+                        "business-services/business-continuity",
+                        "business-services/corporate-relocation",
+                        "business-services/corporate-travel",
+                        "accounting-finance",
+                        "accounting-finance/accounting",
+                        "accounting-finance/bookkeeping",
+                        "accounting-finance/tax-preparation",
+                        "accounting-finance/payroll",
+                        "accounting-finance/fractional-cfo",
+                        "accounting-finance/finance-outsourcing",
+                        "accounting-finance/financial-planning",
+                        "accounting-finance/financial-consulting",
+                        "accounting-finance/commercial-financing",
+                        "accounting-finance/funding-investment",
+                        "accounting-finance/insurance",
+                        "accounting-finance/business-valuation",
+                        "commercial-real-estate",
+                        "commercial-real-estate/real-estate-brokerage",
+                        "commercial-real-estate/property-management",
+                        "commercial-real-estate/real-estate-development",
+                        "commercial-real-estate/commercial-construction",
+                        "commercial-real-estate/building-security",
+                        "commercial-real-estate/waste-management",
+                        "commercial-real-estate/biohazard-cleanup",
+                        "logistics-manufacturing",
+                        "logistics-manufacturing/contract-manufacturing",
+                        "logistics-manufacturing/fabrication",
+                        "logistics-manufacturing/manufacturing-consulting",
+                        "logistics-manufacturing/trucking",
+                        "logistics-manufacturing/fulfillment",
+                        "logistics-manufacturing/warehousing",
+                        "logistics-manufacturing/freight-forwarding",
+                        "logistics-manufacturing/air-freight",
+                        "logistics-manufacturing/ocean-freight",
+                        "logistics-manufacturing/rail-freight",
+                        "logistics-manufacturing/customs-brokerage",
+                        "logistics-manufacturing/supply-chain-consulting",
+                        "logistics-manufacturing/procurement",
+                        "engineering",
+                        "engineering/civil-engineering",
+                        "engineering/structural-engineering",
+                        "engineering/mechanical-engineering",
+                        "engineering/electrical-engineering",
+                        "engineering/environmental-engineering",
+                        "engineering/computer-engineering",
+                        "engineering/digital-engineering",
+                        "legal",
+                        "legal/corporate-law",
+                        "legal/employment-law",
+                        "legal/real-estate-law",
+                        "legal/intellectual-property-law",
+                        "legal/bankruptcy-law",
+                        "legal/immigration-law",
+                        "legal/tax-law",
+                        "legal/family-law",
+                        "legal/banking-finance-law",
+                        "legal/insurance-law",
+                        "legal/malpractice-law",
+                        "legal/media-entertainment-law",
+                        "legal/technology-law",
+                        "legal/civil-rights-law",
+                        "legal/litigation-support",
+                        "hr-recruiting",
+                        "hr-recruiting/recruiting",
+                        "hr-recruiting/staffing",
+                        "hr-recruiting/executive-search",
+                        "hr-recruiting/hr-consulting",
+                        "hr-recruiting/hr-outsourcing",
+                        "hr-recruiting/recruitment-process-outsourcing",
+                        "hr-recruiting/peo",
+                        "hr-recruiting/employer-of-record",
+                        "hr-recruiting/employee-benefits",
+                        "hr-recruiting/talent-representation"
+                      ]
+                    },
+                    "description": "What the firm is filed under, for the search: up to five ids from /api/v1/categories, a subcategory (\"marketing/branding\") or a whole category (\"marketing\"). Never shown on its page."
+                  },
                   "site": {
                     "type": [
                       "string",
@@ -1205,7 +1478,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Firm"
+                  "$ref": "#/components/schemas/OwnFirm"
                 }
               }
             }
@@ -3500,6 +3773,400 @@
           "updatedAt": {
             "type": "string",
             "description": "On one firm read in full."
+          }
+        },
+        "required": [
+          "slug",
+          "url",
+          "page",
+          "name",
+          "levelLabel",
+          "services",
+          "teammates"
+        ]
+      },
+      "OwnFirm": {
+        "type": "object",
+        "description": "A firm. A field the firm has not given is left out; read a missing field as not known.",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "The firm's address in the network."
+          },
+          "url": {
+            "type": "string",
+            "description": "Its page."
+          },
+          "page": {
+            "type": "string",
+            "enum": [
+              "firm",
+              "partner"
+            ],
+            "description": "`firm` for a service firm. `partner` for a partner, which a search for firms never returns: read what it offers as an AI teammate."
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "outside",
+              "inside",
+              "verified"
+            ],
+            "description": "A partner has none. outside is a Classic firm; inside is AI Native; verified is Verified AI Native."
+          },
+          "levelLabel": {
+            "type": "string",
+            "description": "The level with what the firm calls itself: \"Verified AI Native Studio\". \"Partner\" for a partner."
+          },
+          "kind": {
+            "type": "string",
+            "description": "What the firm is, in its own words."
+          },
+          "noun": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "team": {
+            "type": "string",
+            "description": "The team in words."
+          },
+          "headcount": {
+            "type": "integer"
+          },
+          "leader": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "teammate": {
+                "type": "boolean",
+                "description": "true when the leader is an AI teammate."
+              },
+              "photo": {
+                "type": "string",
+                "description": "Their portrait, a path on this site."
+              }
+            }
+          },
+          "solo": {
+            "type": "object",
+            "description": "For a solo practice, the person a buyer works with.",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "photo": {
+                "type": "string"
+              }
+            }
+          },
+          "price": {
+            "type": "string",
+            "description": "Budgets starting at, in the firm's words."
+          },
+          "rate": {
+            "type": "string"
+          },
+          "minimum": {
+            "type": "string"
+          },
+          "budgetLevel": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "starts": {
+            "type": "string",
+            "description": "How soon work can start."
+          },
+          "paceLevel": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "description": "1 today, 2 within a week, 3 within a month, 4 later."
+          },
+          "worksIn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "How the firm talks with buyers: Slack, Email, Meetings."
+          },
+          "bestFor": {
+            "type": "string"
+          },
+          "site": {
+            "type": "string",
+            "description": "The firm's own website."
+          },
+          "llmsTxt": {
+            "type": "boolean",
+            "description": "true when the firm's site publishes an llms.txt."
+          },
+          "logo": {
+            "type": "object",
+            "description": "The firm's own logo: a path on this site and its size. `wordmark` is the name to set beside it.",
+            "properties": {
+              "src": {
+                "type": "string"
+              },
+              "width": {
+                "type": "integer"
+              },
+              "height": {
+                "type": "integer"
+              },
+              "wordmark": {
+                "type": "string"
+              },
+              "ground": {
+                "type": "string",
+                "description": "dark when the logo has light lettering."
+              },
+              "fill": {
+                "type": "string",
+                "description": "The background color of the file, when it is not transparent."
+              }
+            }
+          },
+          "cover": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "What the firm API addresses this service by."
+                },
+                "name": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "string",
+                  "description": "In the firm's words."
+                },
+                "delivery": {
+                  "type": "string",
+                  "description": "How it reaches the buyer."
+                },
+                "teammate": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "title"
+                  ],
+                  "description": "The AI teammate who delivers it."
+                },
+                "cta": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "description": "The page for it on the firm's site."
+                },
+                "detail": {
+                  "type": "object",
+                  "description": "The firm's longer wording: body, audience, deliverables, tiers; `ai`, where its page says AI is in it; `categories`, the kinds of work it is filed under."
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          },
+          "teammates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "title"
+              ]
+            },
+            "description": "The AI teammates the firm names."
+          },
+          "offering": {
+            "type": "string",
+            "enum": [
+              "teammate",
+              "product",
+              "services"
+            ],
+            "description": "On a partner: what it offers."
+          },
+          "offerName": {
+            "description": "Partner pages only. The name of the AI teammate or product, where it is not the partner's own."
+          },
+          "runs": {
+            "description": "Partner pages only. What the AI teammate runs, or where the product works: \"GitHub and Slack\"."
+          },
+          "helps": {
+            "description": "Partner pages only. The kinds of work it helps with."
+          },
+          "steps": {
+            "description": "Partner pages only. How a firm starts with it, in order."
+          },
+          "about": {
+            "description": "Partner pages only. The partner company in one line."
+          },
+          "facts": {
+            "description": "Partner pages only. Facts about the partner, each a label and a value."
+          },
+          "match": {
+            "type": "object",
+            "description": "Only with a search: each part of the search this firm answers, as a fit (yes) or a difference (no). A part left out is not known.",
+            "properties": {
+              "service": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              "place": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              "budget": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              "starts": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              "comm": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              }
+            }
+          },
+          "fit": {
+            "type": "object",
+            "description": "Only with a search: the firm's own values that fit, differ, or are not known.",
+            "properties": {
+              "yes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "no": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unknown": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "offer": {
+            "type": "string",
+            "description": "Only with a search: the service of theirs that answers it."
+          },
+          "people": {
+            "type": "array",
+            "description": "On one firm read in full.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "leader",
+                    "solo",
+                    "member"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "photo": {
+                  "type": "string"
+                },
+                "aiTeammate": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "claimed": {
+            "type": "boolean",
+            "description": "On one firm read in full: whether the firm keeps this page itself."
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "On one firm read in full."
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What it is filed under, for the search: ids from the list of categories. Not shown to anyone else."
           }
         },
         "required": [
