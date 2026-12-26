@@ -1373,7 +1373,7 @@
                       "null"
                     ],
                     "maxLength": 80,
-                    "description": "Partner pages only. The name of the AI teammate or product, where it is not the partner's own."
+                    "description": "Partner pages only. The name of the AI teammate, where it is not the partner's own."
                   },
                   "runs": {
                     "type": [
@@ -1381,7 +1381,7 @@
                       "null"
                     ],
                     "maxLength": 120,
-                    "description": "Partner pages only. What the AI teammate runs, or where the product works: \"GitHub and Slack\"."
+                    "description": "Partner pages only. What the AI teammate runs: \"Gumshoe\"."
                   },
                   "helps": {
                     "type": [
@@ -3645,16 +3645,15 @@
             "type": "string",
             "enum": [
               "teammate",
-              "product",
               "services"
             ],
             "description": "On a partner: what it offers."
           },
           "offerName": {
-            "description": "Partner pages only. The name of the AI teammate or product, where it is not the partner's own."
+            "description": "Partner pages only. The name of the AI teammate, where it is not the partner's own."
           },
           "runs": {
-            "description": "Partner pages only. What the AI teammate runs, or where the product works: \"GitHub and Slack\"."
+            "description": "Partner pages only. What the AI teammate runs: \"Gumshoe\"."
           },
           "helps": {
             "description": "Partner pages only. The kinds of work it helps with."
@@ -4032,16 +4031,15 @@
             "type": "string",
             "enum": [
               "teammate",
-              "product",
               "services"
             ],
             "description": "On a partner: what it offers."
           },
           "offerName": {
-            "description": "Partner pages only. The name of the AI teammate or product, where it is not the partner's own."
+            "description": "Partner pages only. The name of the AI teammate, where it is not the partner's own."
           },
           "runs": {
-            "description": "Partner pages only. What the AI teammate runs, or where the product works: \"GitHub and Slack\"."
+            "description": "Partner pages only. What the AI teammate runs: \"Gumshoe\"."
           },
           "helps": {
             "description": "Partner pages only. The kinds of work it helps with."
@@ -4234,7 +4232,7 @@
       },
       "Teammate": {
         "type": "object",
-        "description": "What a partner offers: an AI teammate, which a firm hires and which joins its org chart on Ergoly; with `kind` of `product`, a product the firm uses; or with `kind` of `services`, the partner's services, asked for with a request to its slug. A field the partner has not given is left out.",
+        "description": "What a partner offers: an AI teammate, which a firm hires and which joins its org chart on Ergoly; or with `kind` of `services`, the partner's services, asked for with a request to its slug. A field the partner has not given is left out.",
         "properties": {
           "slug": {
             "type": "string"
@@ -4245,10 +4243,9 @@
           "kind": {
             "type": "string",
             "enum": [
-              "product",
               "services"
             ],
-            "description": "`product` for a partner's product, `services` for its services. Left out for an AI teammate."
+            "description": "`services` for a partner's services. Left out for an AI teammate."
           },
           "services": {
             "type": "array",
@@ -4352,7 +4349,7 @@
           },
           "steps": {
             "type": "array",
-            "description": "How a firm starts using a product.",
+            "description": "How a firm starts with it.",
             "items": {
               "type": "object",
               "properties": {
