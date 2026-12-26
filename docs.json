@@ -9,11 +9,14 @@
     "dark": "#0f7170"
   },
   "logo": {
-    "light": "/logo/light.png",
-    "dark": "/logo/dark.png",
+    "light": "/images/Logo.svg",
+    "dark": "/images/Logo-White.svg",
     "href": "https://www.ergoly.ai"
   },
-  "favicon": "/favicon.png",
+  "favicon": {
+    "light": "/images/Logo-Icon.svg",
+    "dark": "/images/Logo-Icon-White.svg"
+  },
   "fonts": {
     "family": "Satoshi",
     "source": "/fonts/Satoshi-Variable.woff2",
@@ -543,10 +546,6 @@
       "destination": "/workers/behaviors/responding"
     }
   ],
-  "banner": {
-    "content": "Ergoly is hiring. <a href=\"https://www.ergoly.ai/jobs\">Apply today</a>.",
-    "dismissible": true
-  },
   "interaction": {
     "drilldown": false
   },
