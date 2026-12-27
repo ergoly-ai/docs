@@ -24,6 +24,7 @@ Paths are under `https://network.ergoly.ai/api/v1`.
 | List services | `GET /me/services` | `get_firm` with your slug | Any |
 | Add a service | `POST /me/services` | `update_service` | `services:write` |
 | Change a service | `PATCH /me/services/{id}` | `update_service` | `services:write` |
+| Set how every service is billed | `PATCH /me/firm` with `billingUnit` | `update_profile` | `profile:write` and `services:write` |
 | Remove a service | `DELETE /me/services/{id}` | `update_service` | `services:write` |
 | Read requests | `GET /me/requests` | `list_requests` | `requests:read` |
 | Move a request, or keep a note on it | `PATCH /me/requests/{id}` | `update_request` | `requests:write` |
@@ -63,6 +64,20 @@ The change is live at once. `slug` moves the page to another address, and the ol
 { "categories": ["marketing/branding", "creative-design/web-design"] }
 ```
 
+### Size, year founded and industries {#firm-facts}
+
+```json
+{
+  "sizeRange": "10-49",
+  "founded": 2014,
+  "industries": ["Healthcare", "Real estate"]
+}
+```
+
+- `sizeRange` is how many people work at your firm: `1`, `2-9`, `10-49`, `50-249`, `250-999`, `1,000-9,999` or `10,000+`. When you know the exact number, set `headcount` too. Setting one never changes the other.
+- `founded` is a year, from 1600 to this year.
+- `industries` lists the industries you serve: up to 20, each up to 60 characters. A buyer's search can find you by them.
+
 ### Fields on a partner's page {#partner-fields}
 
 A partner's page also has `offerName`, `runs`, `helps`, `steps`, `about` and `facts`: the name of what you offer, what it runs or where it works, the work it helps with, how a firm starts, and your company in one line and a few facts. The page for [changing your profile](/network/api/your-firm/change-your-profile) lists every field.
@@ -76,11 +91,33 @@ curl -sS -X POST "https://network.ergoly.ai/api/v1/me/services" \
   -d '{
     "name": "Local SEO program",
     "summary": "Listings, pages and reviews for every location.",
-    "price": "$4,500 a month"
+    "price": "$4,500 a month",
+    "billingUnit": "output"
   }'
 ```
 
 The answer has the service's `id`, which the calls to change and remove it take. To show that an AI teammate delivers a service, set `teammate` to its name and title.
+
+### Billing unit {#billing-unit}
+
+`billingUnit` says what a service is billed by:
+
+| Value | The buyer pays for |
+| --- | --- |
+| `effort` | The time the work takes, as with an hourly rate. |
+| `output` | A finished piece of work, as with a project price. |
+| `outcome` | A result. |
+
+Each service has its own. To set all of them at once, send `billingUnit` to `PATCH /me/firm`, with a key that has both `profile:write` and `services:write`. `null` clears it.
+
+```bash
+curl -sS -X PATCH "https://network.ergoly.ai/api/v1/me/firm" \
+  -H "Authorization: Bearer $NETWORK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "billingUnit": "effort" }'
+```
+
+It is kept on the services, so a service you add later does not have it until you set it.
 
 ## Work through requests {#requests}
 
