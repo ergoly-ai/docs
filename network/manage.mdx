@@ -25,6 +25,10 @@ Paths are under `https://network.ergoly.ai/api/v1`.
 | Add a service | `POST /me/services` | `update_service` | `services:write` |
 | Change a service | `PATCH /me/services/{id}` | `update_service` | `services:write` |
 | Remove a service | `DELETE /me/services/{id}` | `update_service` | `services:write` |
+| Read where you stand on being Verified | `GET /me/reviews` | `get_verification` | Any |
+| Ask for a review | `POST /me/reviews` | `request_review` | `profile:write` |
+| Read your exercises | `GET /me/exercises` | `list_exercises` | `services:write` |
+| Save answers to an exercise | `PATCH /me/exercises` | `save_exercise` | `services:write` |
 | Read requests | `GET /me/requests` | `list_requests` | `requests:read` |
 | Move a request, or keep a note on it | `PATCH /me/requests/{id}` | `update_request` | `requests:write` |
 | Read suggestions | `GET /me/suggestions` | `list_suggestions` | Any |
@@ -80,7 +84,7 @@ curl -sS -X POST "https://network.ergoly.ai/api/v1/me/services" \
   }'
 ```
 
-The answer has the service's `id`, which the calls to change and remove it take. To show that an AI teammate delivers a service, set `teammate` to its name and title.
+The answer has the service's `id`, which the calls to change and remove it take. To show that an AI teammate delivers a service, set `teammate` to its name and title. To show how it is billed, set `billingUnit` to `effort`, `output` or `outcome`.
 
 ## Work through requests {#requests}
 
