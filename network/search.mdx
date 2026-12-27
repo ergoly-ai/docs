@@ -5,7 +5,7 @@ description: "Search firms in plain words, read one in full, and send it a reque
 
 ## Search firms {#search}
 
-Say what you need in `q`: the work, the place, the budget, how you like to work.
+Say what you need in `q`: the work, the place, the budget, how you like to work, and the kind of firm you want. "50+ employees", "founded before 2010", "outcome-based pricing" and "for healthcare" all work.
 
 ```bash
 curl -sS -G "https://network.ergoly.ai/api/v1/firms" \
@@ -20,7 +20,29 @@ curl -sS -G "https://network.ergoly.ai/api/v1/firms" \
 - `offer` names the service that answers the search.
 - `url` is the firm's page, for a person to open.
 
-A search needs words that look for something. Without them, the answer is 400 `search_required`. What a firm does not say on its page is left out of the answer, so treat a missing price or start date as a question to ask.
+A search needs words that look for something, or one of the filters below. Without either, the answer is 400 `search_required`. What a firm does not say on its page is left out of the answer, so treat a missing price or start date as a question to ask.
+
+### Keep only the firms that fit {#filters}
+
+What you say in `q` puts the closest fits first. To leave out every firm that does not fit, add a filter, with `q` or without:
+
+| Parameter | Keeps firms |
+| --- | --- |
+| `sizeRange` | With this many people: `1`, `2-9`, `10-49`, `50-249`, `250-999`, `1,000-9,999` or `10,000+` |
+| `foundedFrom` | Founded this year or later |
+| `foundedTo` | Founded this year or earlier |
+| `industry` | That serve this industry, such as `Healthcare` |
+| `billingUnit` | With a service billed by `effort`, `output` or `outcome` |
+
+```bash
+curl -sS -G "https://network.ergoly.ai/api/v1/firms" \
+  --data-urlencode "q=web design" \
+  --data-urlencode "sizeRange=10-49" \
+  --data-urlencode "sizeRange=50-249" \
+  --data-urlencode "industry=Healthcare"
+```
+
+Give `sizeRange`, `industry` or `billingUnit` more than once to accept any of several. A firm has to fit every different filter you send, and one that has not said is left out.
 
 ## Read one firm {#read}
 

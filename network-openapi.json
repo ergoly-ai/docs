@@ -25,7 +25,7 @@
       "get": {
         "operationId": "searchFirms",
         "summary": "Search firms",
-        "description": "Free text, as a buyer would say it: the need, and any of a place, a budget, how to talk and when to start. \"local SEO in Seattle, $3,000 a month, Slack\". With `q`, each firm carries `match`, `fit` and `offer`: how it answers each part of the search. The closest fit is first; nobody pays to be first. Without a firm's key, `q` is needed (400 `search_required`).",
+        "description": "Free text, as a buyer would say it: the need, and any of a place, a budget, how to talk, when to start, and the firm's size, age, billing and industries. \"local SEO in Seattle, $3,000 a month, Slack\", \"branding for healthcare, 50+ employees, founded before 2010, outcome-based pricing\". Words in `q` put the firms that fit first; `sizeRange`, `foundedFrom`, `foundedTo`, `industry` and `billingUnit` leave out every firm that is not so or does not say, with `q` or without. With `q`, each firm carries `match`, `fit` and `offer`: how it answers each part of the search. The closest fit is first; nobody pays to be first. Without a firm's key, `q` or one of those is needed (400 `search_required`).",
         "tags": [
           "Find"
         ],
@@ -40,7 +40,7 @@
             "name": "q",
             "in": "query",
             "required": false,
-            "description": "What is needed, in plain words. Needed unless a firm's key is sent.",
+            "description": "What is needed, in plain words. Needed unless a firm's key or a filter below is sent.",
             "schema": {
               "type": "string",
               "maxLength": 300
@@ -59,6 +59,85 @@
                 "verified"
               ]
             }
+          },
+          {
+            "name": "sizeRange",
+            "in": "query",
+            "required": false,
+            "description": "Only firms with this many people. Give it again for any of several: `sizeRange=10-49&sizeRange=50-249`.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "1",
+                  "2-9",
+                  "10-49",
+                  "50-249",
+                  "250-999",
+                  "1,000-9,999",
+                  "10,000+"
+                ]
+              }
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "foundedFrom",
+            "in": "query",
+            "required": false,
+            "description": "Only firms founded this year or later.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 9999
+            }
+          },
+          {
+            "name": "foundedTo",
+            "in": "query",
+            "required": false,
+            "description": "Only firms founded this year or earlier.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 9999
+            }
+          },
+          {
+            "name": "industry",
+            "in": "query",
+            "required": false,
+            "description": "Only firms that serve this industry, such as `Healthcare`. A word of its name will do. Give it again for any of several.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 60
+              }
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "billingUnit",
+            "in": "query",
+            "required": false,
+            "description": "Only firms with a service billed by this: `effort` (the time the work takes), `output` (a finished piece of work) or `outcome` (a result). Give it again for any of several.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "effort",
+                  "output",
+                  "outcome"
+                ]
+              }
+            },
+            "style": "form",
+            "explode": true
           },
           {
             "name": "cursor",
@@ -3817,6 +3896,27 @@
                   "yes",
                   "no"
                 ]
+              },
+              "size": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              "founded": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              "billing": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
               }
             }
           },
@@ -4232,6 +4332,27 @@
                 ]
               },
               "comm": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              "size": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              "founded": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              "billing": {
                 "type": "string",
                 "enum": [
                   "yes",
