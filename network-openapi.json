@@ -25,7 +25,7 @@
       "get": {
         "operationId": "searchFirms",
         "summary": "Search firms",
-        "description": "Free text, as a buyer would say it: the need, and any of a place, a budget, how to talk and when to start. \"local SEO in Seattle, $3,000 a month, Slack\". With `q`, each firm carries `match`, `fit` and `offer`: how it answers each part of the search. The closest fit is first; nobody pays to be first. Without a firm's key, `q` is needed (400 `search_required`).",
+        "description": "Free text, as a buyer would say it: the need, and any of a place, a budget, how to talk, when to start and paying for results. \"local SEO in Seattle, $3,000 a month, Slack\". With `q`, each firm carries `match`, `fit` and `offer`: how it answers each part of the search. The closest fit is first; nobody pays to be first. Without a firm's key, `q` is needed (400 `search_required`).",
         "tags": [
           "Find"
         ],
@@ -3140,6 +3140,548 @@
         }
       }
     },
+    "/api/v1/me/reviews": {
+      "get": {
+        "operationId": "getMyVerification",
+        "summary": "Read where you stand on being Verified",
+        "description": "Verified means Ergoly has reviewed the firm: AI teammates deliver at least one service, and the client pays for its result. It holds for six months.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The `nextCursor` of the page before.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many to return.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 24
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verification"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "requestMyReview",
+        "summary": "Ask for a review",
+        "description": "Ergoly reviews one service billed by outcome and emails you what was decided. A Verified page can ask again from two weeks before it ends, and stays Verified while the review waits.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "profile:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Any value of yours, unique to this write. Sent again with the same body, the first answer comes back and nothing is written twice.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "service": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The id of a service on the page that is billed by outcome."
+                  },
+                  "delivery": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "Who delivers it: what the AI teammates do, and what people do."
+                  },
+                  "outcome": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "The result the client pays for, how it is measured and what it costs."
+                  },
+                  "link": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "description": "Somewhere Ergoly can see it: a page, a proposal or a case study."
+                  }
+                },
+                "required": [
+                  "service",
+                  "delivery",
+                  "outcome"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "It cannot be asked for now. The message says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/exercises": {
+      "get": {
+        "operationId": "listMyExercises",
+        "summary": "Read your exercises",
+        "description": "Your answers to the two exercises that move a service from effort to output, and from output to outcome. Private to your firm.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "services:write"
+            ]
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Exercise"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "How many there are in all."
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Send as `cursor` for the next page; null on the last."
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "nextCursor"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "saveMyExercise",
+        "summary": "Save answers to an exercise",
+        "description": "Send only the answers to change. Nothing on your page changes: when `offer` is there, send it to the service to publish it.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "services:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Any value of yours, unique to this write. Sent again with the same body, the first answer comes back and nothing is written twice.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "service": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The service's id."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "output",
+                      "outcome"
+                    ],
+                    "description": "output: from billing effort to a finished piece of work. outcome: from there to a result."
+                  },
+                  "answers": {
+                    "type": "object",
+                    "description": "The answers to change; \"\" clears one. For output: today, title, duties, manager, approval, people, deliverable, price. For outcome: result, measure, client, effortPrice, outputPrice, outcomePrice, effortChosen, outputChosen, outcomeChosen.",
+                    "properties": {
+                      "today": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "duties": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "manager": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "approval": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "people": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "deliverable": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "price": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "result": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "measure": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "client": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "effortPrice": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "outputPrice": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "outcomePrice": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "effortChosen": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "outputChosen": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "outcomeChosen": {
+                        "type": "string",
+                        "maxLength": 2000
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "service",
+                  "kind",
+                  "answers"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Exercise"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such service.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/keys": {
       "get": {
         "operationId": "listMyKeys",
@@ -3817,6 +4359,13 @@
                   "yes",
                   "no"
                 ]
+              },
+              "results": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
               }
             }
           },
@@ -4232,6 +4781,13 @@
                 ]
               },
               "comm": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              "results": {
                 "type": "string",
                 "enum": [
                   "yes",
@@ -4910,6 +5466,261 @@
           "by",
           "action",
           "what"
+        ]
+      },
+      "Verification": {
+        "type": "object",
+        "properties": {
+          "verified": {
+            "type": "boolean"
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When Verified ends. null when the page is not Verified, or its first review is still to come."
+          },
+          "canAsk": {
+            "type": "boolean",
+            "description": "Whether a review can be asked for now."
+          },
+          "blocked": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why it cannot, in a sentence."
+          },
+          "askFrom": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "From when the next review can be asked for, two weeks before Verified ends."
+          },
+          "services": {
+            "type": "array",
+            "description": "The services a review can be about: those billed by outcome.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "description": "Every review of the firm, newest first.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "firm": {
+                  "type": "string",
+                  "description": "The firm's slug."
+                },
+                "serviceId": {
+                  "type": "string"
+                },
+                "service": {
+                  "type": "string",
+                  "description": "Its name when the review was asked for."
+                },
+                "price": {
+                  "type": "string"
+                },
+                "delivery": {
+                  "type": "string",
+                  "description": "Who delivers it."
+                },
+                "outcome": {
+                  "type": "string",
+                  "description": "The result the client pays for."
+                },
+                "link": {
+                  "type": "string"
+                },
+                "stage": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "approved",
+                    "rejected"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "What was missing, when it was turned down."
+                },
+                "decidedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "createdAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "firm",
+                "serviceId",
+                "service",
+                "delivery",
+                "outcome",
+                "stage",
+                "createdAt"
+              ]
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "verified",
+          "until",
+          "canAsk",
+          "blocked",
+          "services",
+          "items",
+          "total",
+          "nextCursor"
+        ]
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "firm": {
+            "type": "string",
+            "description": "The firm's slug."
+          },
+          "serviceId": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string",
+            "description": "Its name when the review was asked for."
+          },
+          "price": {
+            "type": "string"
+          },
+          "delivery": {
+            "type": "string",
+            "description": "Who delivers it."
+          },
+          "outcome": {
+            "type": "string",
+            "description": "The result the client pays for."
+          },
+          "link": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "What was missing, when it was turned down."
+          },
+          "decidedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "firm",
+          "serviceId",
+          "service",
+          "delivery",
+          "outcome",
+          "stage",
+          "createdAt"
+        ]
+      },
+      "Exercise": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "description": "The service's id."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "output",
+              "outcome"
+            ]
+          },
+          "answers": {
+            "type": "object"
+          },
+          "done": {
+            "type": "integer",
+            "description": "How many questions are answered."
+          },
+          "of": {
+            "type": "integer"
+          },
+          "offer": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "What the answers make of the service, once there are enough. Send it to the service's own endpoint to publish it.",
+            "properties": {
+              "billingUnit": {
+                "type": "string"
+              },
+              "price": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              }
+            }
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "service",
+          "kind",
+          "answers",
+          "done",
+          "of",
+          "offer",
+          "updatedAt"
         ]
       },
       "Person": {

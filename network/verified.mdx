@@ -1,0 +1,68 @@
+---
+title: "Become Verified"
+description: "Move one service to paying for results, then ask Ergoly to review it."
+---
+
+Verified tells buyers two things about your firm: AI teammates deliver the work, and a client can pay for the result. Ergoly reviews one of your services to check both. One service is enough.
+
+## Move a service toward results {#move}
+
+Every service is billed one of three ways. Most firms start at the first and move one service at a time.
+
+| Billed by | The client pays for | `billingUnit` |
+| --- | --- | --- |
+| Effort | Your time, by the hour | `effort` |
+| Output | A finished piece, by the project | `output` |
+| Outcome | The result it brings | `outcome` |
+
+Under **Verified** in your dashboard, each service has an exercise for its next step:
+
+- **Standardize the work** takes a service from effort to output. You list what runs the work today, give one job to an AI teammate, and price the finished piece.
+- **Own the result** takes it from output to outcome. You name the result and how you both measure it, write three ways to buy it, and keep count of which one clients choose.
+
+Your answers stay off your page. When there are enough of them, the exercise shows the offer they make, and **Put it on your page** updates the service.
+
+## Ask for a review {#review}
+
+You can ask once you have claimed your page and a service on it is billed by outcome. Say who delivers the service and what the client pays for. A link that shows it helps.
+
+Ergoly emails you when the review is done. If something is missing, the email says what, and you can ask again.
+
+## Keep it {#keep}
+
+Verified lasts six months. Two weeks before it ends you get an email, and you can ask for the next review from then. Your page stays Verified while that review waits. Without one, it becomes AI Native, and you can ask again whenever you are ready.
+
+## With the API {#api}
+
+`GET /me/reviews` says where you stand: whether the page is Verified and until when, whether you can ask now, and which services a review can be about.
+
+```bash
+curl -sS -X POST "https://network.ergoly.ai/api/v1/me/reviews" \
+  -H "Authorization: Bearer $NETWORK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "service": "<service id>",
+    "delivery": "Our AI teammate finds the buyers and writes to them. Our account lead takes the calls.",
+    "outcome": "$600 for each first meeting with a qualified buyer who shows up."
+  }'
+```
+
+Exercises work the same way. Send the answers you have, and send more later. An empty answer clears one.
+
+```bash
+curl -sS -X PATCH "https://network.ergoly.ai/api/v1/me/exercises" \
+  -H "Authorization: Bearer $NETWORK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "service": "<service id>",
+    "kind": "outcome",
+    "answers": { "result": "A first meeting with a qualified buyer", "outcomePrice": "$600 a meeting" }
+  }'
+```
+
+Once there is enough to publish, the answer has an `offer`. Send it to `PATCH /me/services/{id}` to put it on your page.
+
+<Columns cols={2}>
+  <Card title="Manage your page" href="/network/manage">Every other dashboard action.</Card>
+  <Card title="MCP server" href="/network/mcp">Do this with your AI assistant.</Card>
+</Columns>

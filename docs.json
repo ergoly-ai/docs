@@ -415,6 +415,7 @@
               "network/pages",
               "network/search",
               "network/manage",
+              "network/verified",
               "network/mcp",
               "network/keys",
               "network/errors"
@@ -453,6 +454,15 @@
                   "POST /api/v1/me/services",
                   "PATCH /api/v1/me/services/{id}",
                   "DELETE /api/v1/me/services/{id}"
+                ]
+              },
+              {
+                "group": "Verified",
+                "pages": [
+                  "GET /api/v1/me/reviews",
+                  "POST /api/v1/me/reviews",
+                  "GET /api/v1/me/exercises",
+                  "PATCH /api/v1/me/exercises"
                 ]
               },
               {
