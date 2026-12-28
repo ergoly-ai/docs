@@ -1,11 +1,13 @@
 ---
 title: "Become Verified"
-description: "Move one service to paying for results, then ask Ergoly to review it."
+description: "Ask Ergoly to review a service your AI teammates deliver."
 ---
 
-Verified tells buyers two things about your firm: AI teammates deliver the work, and a client can pay for the result. Ergoly reviews one of your services to check both. One service is enough.
+Verified tells buyers that AI teammates deliver your work. Ergoly reviews one of your services to check it. One service is enough, however you price it.
 
 ## Move a service toward results {#move}
+
+This is optional, and separate from being Verified. A service billed by outcome says so on your page, and buyers can search for it.
 
 Every service is billed one of three ways. Most firms start at the first and move one service at a time.
 
@@ -24,7 +26,7 @@ Your answers stay off your page. When there are enough of them, the exercise sho
 
 ## Ask for a review {#review}
 
-You can ask once you have claimed your page and a service on it is billed by outcome. Say who delivers the service and what the client pays for. A link that shows it helps.
+You can ask once you have claimed your page and it has a service on it. Say who delivers the service. If you price it by outcome, say what the client pays for too. A link that shows it helps.
 
 Ergoly emails you when the review is done. If something is missing, the email says what, and you can ask again.
 
@@ -42,10 +44,11 @@ curl -sS -X POST "https://network.ergoly.ai/api/v1/me/reviews" \
   -H "Content-Type: application/json" \
   -d '{
     "service": "<service id>",
-    "delivery": "Our AI teammate finds the buyers and writes to them. Our account lead takes the calls.",
-    "outcome": "$600 for each first meeting with a qualified buyer who shows up."
+    "delivery": "Our AI teammate finds the buyers and writes to them. Our account lead takes the calls."
   }'
 ```
+
+Add `outcome` when the service is priced by outcome: the result the client pays for.
 
 Exercises work the same way. Send the answers you have, and send more later. An empty answer clears one.
 
