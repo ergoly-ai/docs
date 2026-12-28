@@ -3530,7 +3530,7 @@
       "get": {
         "operationId": "getMyVerification",
         "summary": "Read where you stand on being Verified",
-        "description": "Verified means Ergoly has reviewed the firm: AI teammates deliver at least one service, and the client pays for its result. It holds for six months.",
+        "description": "Verified means Ergoly has reviewed the firm: AI teammates deliver at least one service. Its price does not have to be by outcome. It holds for six months.",
         "tags": [
           "Your firm"
         ],
@@ -3626,7 +3626,7 @@
       "post": {
         "operationId": "requestMyReview",
         "summary": "Ask for a review",
-        "description": "Ergoly reviews one service billed by outcome and emails you what was decided. A Verified page can ask again from two weeks before it ends, and stays Verified while the review waits.",
+        "description": "Ergoly reviews one service and emails you what was decided. A Verified page can ask again from two weeks before it ends, and stays Verified while the review waits.",
         "tags": [
           "Your firm"
         ],
@@ -3660,7 +3660,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 200,
-                    "description": "The id of a service on the page that is billed by outcome."
+                    "description": "The id of a service on the page."
                   },
                   "delivery": {
                     "type": "string",
@@ -3670,9 +3670,8 @@
                   },
                   "outcome": {
                     "type": "string",
-                    "minLength": 1,
                     "maxLength": 2000,
-                    "description": "The result the client pays for, how it is measured and what it costs."
+                    "description": "Only when the service is priced by outcome: the result the client pays for, how it is measured and what it costs. Not needed to be Verified."
                   },
                   "link": {
                     "type": "string",
@@ -3682,8 +3681,7 @@
                 },
                 "required": [
                   "service",
-                  "delivery",
-                  "outcome"
+                  "delivery"
                 ],
                 "additionalProperties": false
               }
@@ -6429,7 +6427,7 @@
           },
           "services": {
             "type": "array",
-            "description": "The services a review can be about: those billed by outcome.",
+            "description": "The services a review can be about: any on the page.",
             "items": {
               "type": "object",
               "properties": {
@@ -6471,7 +6469,7 @@
                 },
                 "outcome": {
                   "type": "string",
-                  "description": "The result the client pays for."
+                  "description": "The result the client pays for. Empty when the service is not priced by outcome."
                 },
                 "link": {
                   "type": "string"
@@ -6557,7 +6555,7 @@
           },
           "outcome": {
             "type": "string",
-            "description": "The result the client pays for."
+            "description": "The result the client pays for. Empty when the service is not priced by outcome."
           },
           "link": {
             "type": "string"
