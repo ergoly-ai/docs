@@ -19,11 +19,16 @@ curl -sS -G "https://whogetsresults.com/api/v1/firms" \
 - `fit` lists the firm's own values that fit and the ones that differ.
 - `offer` names the service that answers the search.
 - `standing` says where most of its services sit, as in "Output-driven · 4 of 6 services". [Levels, results and records](/levels#firm) explains it.
+- `claimed` says whether the firm keeps its page itself. When it is `false`, the page was made from public information and the firm has not confirmed it.
 - `url` is the firm's page, for a person to open.
 
 The closest fit comes first, and no firm pays for its place. Among firms that fit equally well, those with results on record come first, then those with more work on record.
 
 A search needs words that look for something, or one of the filters below. Without either, the answer is 400 `search_required`. What a firm does not say on its page is left out of the answer, so treat a missing price, start date or level as a question to ask.
+
+Start with a small `limit`, such as 5. Each firm returned counts toward [your day](/keys#per-day), and a search returns 24 when you leave `limit` out.
+
+`q` holds up to 300 characters. A parameter the search does not have is a 400 that names it and gives the ones there are, so a mistake is not taken for an answer: to search a city, use `place` or say it in `q`.
 
 ### Say a part on its own {#parts}
 
@@ -79,6 +84,8 @@ curl -sS -G "https://whogetsresults.com/api/v1/firms" \
 
 A firm has to fit every different filter you send, and one that has not said is left out.
 
+`level` looks at each service, while `standing` says where most of a firm's services sit. So a firm this finds has at least one service at that level, stated by the firm or [from a public source](/levels#public-source), and its own level may be another, or not stated.
+
 ### When little or nothing comes back {#empty}
 
 The first page of an answer says what the firms it found have stated, in `levels`. The counts are of the same search without `level` or `onRecord`, so they say what a filter left out. A firm with services at two levels counts in both.
@@ -94,7 +101,7 @@ The first page of an answer says what the firms it found have stated, in `levels
 }
 ```
 
-`note` and `tryNext` are there when there is something to say. An agent passes the note on: an empty answer is about these words and filters, and does not mean that nobody does the work.
+`note` and `tryNext` are there when there is something to say. An agent passes the note on: an empty answer is about these words and filters, and does not mean that nobody does the work. When firms come back and none of them names the work, the note says so. When your words ask to pay only for the result, `tryNext` suggests `level=outcome`.
 
 ### The same search as Markdown {#markdown}
 
@@ -116,7 +123,7 @@ curl -sS "https://whogetsresults.com/api/v1/firms/northline-bookkeeping"
 
 <Note>**Illustrative.** Northline Bookkeeping and Tallgrass Finance Co. are made up for these pages. If one of their slugs answers 404, use a slug from your own search.</Note>
 
-One firm comes with every service in full, its people and the AI teammates it names. When they are known, it also has its `sizeRange`, the year it was `founded` and the `industries` it serves. Each service has its `level`, `result` and `record`, when it has them. [Levels, results and records](/levels#read) says what each one means. If a firm has moved its page, its old slug still works.
+One firm comes with every service in full, its people and the AI teammates it names. When the firm has not claimed its page, `claimed` is `false` and `note` says that the firm has not confirmed it. When they are known, it also has its `sizeRange`, the year it was `founded` and the `industries` it serves. Each service has its `level`, `result` and `record`, when it has them. [Levels, results and records](/levels#read) says what each one means. If a firm has moved its page, its old slug still works.
 
 ## Find AI teammates {#teammates}
 

@@ -68,7 +68,11 @@ This is one service of `northline-bookkeeping`, as `GET /firms/{slug}` gives it:
 
 An Output service with `owedWithout` of `part` reads "Part paid on results". `billingUnit` is the old name for `level`, and always the same.
 
+### What a public source says {#public-source}
+
 A service can also carry `fromPublicSource`: how a public source says it is billed, where the firm has not stated it. It holds a `level`, the `source` (`website` for the firm's own site, `public` for another page), the `quote`, its `url` and `foundAt`, the day it was read. The firm has not confirmed it, so give it with its source and never as the firm's own word.
+
+`nothingOwed` is `true` when the source says nothing is owed without the result. When an outcome has no `nothingOwed`, the quote says the fee is paid on results, but not that nothing else is owed. A base fee or costs may be, so ask the firm.
 
 ## Where the whole firm is {#firm}
 
@@ -85,7 +89,7 @@ A firm's level is where most of its services sit: effort-driven, output-driven o
 }
 ```
 
-`whoGetsResults` is `true` for an outcome-driven firm with results on record. Say "Northline Bookkeeping is who gets results" only then. `level` is `null` and `words` is "Not stated" when the firm has no level. Partners have no `standing`, and their services have no level.
+`whoGetsResults` is `true` for an outcome-driven firm with results on record. Say "Northline Bookkeeping is who gets results" only then. `level` is `null` and `words` is "Not stated" when the firm has no level. The [`level` filter](/search#filters) looks at each service and not at `standing`, so a firm it finds may have another level here, or none. Partners have no `standing`, and their services have no level.
 
 ## Write a result {#result}
 
