@@ -121,6 +121,19 @@
             }
           },
           {
+            "name": "for",
+            "in": "query",
+            "required": false,
+            "description": "Who the work is for. Firms that work with them come first.",
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "examples": [
+                "restaurants"
+              ]
+            }
+          },
+          {
             "name": "talk",
             "in": "query",
             "required": false,
@@ -265,6 +278,90 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "understoodAs": {
+                      "type": "object",
+                      "description": "How the search was read, when words were sent. Check it against what was meant. When a part is wrong, send the parts apart (`place`, `budget` and the others) or put it in plainer words. It says nothing about any firm.",
+                      "properties": {
+                        "by": {
+                          "type": "string",
+                          "enum": [
+                            "model",
+                            "rules"
+                          ],
+                          "description": "model: a language model read the words into these parts. rules: they were plain enough without, the parts were sent apart, or the model was not available."
+                        },
+                        "search": {
+                          "type": "string",
+                          "description": "The same search in plain words."
+                        },
+                        "services": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "The work looked for."
+                        },
+                        "clients": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Who the work is for."
+                        },
+                        "places": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Where the firm should be."
+                        },
+                        "budget": {
+                          "type": "integer",
+                          "description": "Dollars a month."
+                        },
+                        "start": {
+                          "type": "string",
+                          "description": "When the work should start."
+                        },
+                        "level": {
+                          "type": "string",
+                          "enum": [
+                            "effort",
+                            "output",
+                            "outcome"
+                          ],
+                          "description": "How the buyer wants to pay. It puts those firms first and leaves none out: the `level` parameter does that."
+                        },
+                        "talk": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "How the buyer wants to talk."
+                        },
+                        "teamSize": {
+                          "type": "string",
+                          "description": "How many people the firm should have."
+                        },
+                        "founded": {
+                          "type": "string",
+                          "description": "When the firm should have been founded."
+                        },
+                        "remote": {
+                          "type": "boolean",
+                          "description": "The firm may be anywhere. Firms do not say whether they work remotely, so it leaves out none."
+                        },
+                        "result": {
+                          "type": "string",
+                          "description": "The result the buyer wants, in their words. Use it to choose among the firms: the search does not."
+                        }
+                      },
+                      "required": [
+                        "by",
+                        "search",
+                        "services"
+                      ]
+                    },
                     "note": {
                       "type": "string",
                       "description": "Why the answer is empty or thin, or what stands out in it, in a sentence. On a first page, when there is something to say."
