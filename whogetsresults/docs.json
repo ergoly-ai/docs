@@ -1,0 +1,257 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "version": 2,
+  "name": "Who Gets Results",
+  "description": "How to find a service firm and keep your firm's page current on Who Gets Results, by hand, with the API or through an AI assistant.",
+  "colors": {
+    "primary": "#141412",
+    "light": "#d7ff3a",
+    "dark": "#141412"
+  },
+  "logo": {
+    "light": "/logo/lockup.svg",
+    "dark": "/logo/lockup-on-ink.svg",
+    "href": "https://whogetsresults.com"
+  },
+  "favicon": "/logo/favicon.svg",
+  "fonts": {
+    "heading": {
+      "family": "Archivo",
+      "source": "/fonts/Archivo-Variable.woff2",
+      "format": "woff2",
+      "weight": 800
+    },
+    "body": {
+      "family": "Archivo",
+      "source": "/fonts/Archivo-Variable.woff2",
+      "format": "woff2",
+      "weight": 400
+    }
+  },
+  "background": {
+    "color": {
+      "light": "#f4f2ea",
+      "dark": "#121210"
+    }
+  },
+  "navigation": {
+    "groups": [
+      {
+        "group": "Guide",
+        "pages": [
+          "index",
+          "search",
+          "levels",
+          "pages",
+          "report",
+          "manage",
+          "mcp-server",
+          "keys",
+          "errors",
+          "moving"
+        ]
+      },
+      {
+        "group": "API reference",
+        "openapi": {
+          "source": "openapi.json",
+          "directory": "reference"
+        },
+        "pages": [
+          {
+            "group": "Find a firm",
+            "pages": [
+              "GET /api/v1/firms",
+              "GET /api/v1/firms/{slug}",
+              "POST /api/v1/firms/{slug}/requests",
+              "GET /api/v1/teammates",
+              "GET /api/v1/teammates/{slug}"
+            ]
+          },
+          {
+            "group": "Free key",
+            "pages": [
+              "POST /api/v1/register",
+              "DELETE /api/v1/register"
+            ]
+          },
+          {
+            "group": "Your page",
+            "pages": [
+              "GET /api/v1/me/firm",
+              "PATCH /api/v1/me/firm",
+              "GET /api/v1/categories",
+              "GET /api/v1/me/checklist",
+              "GET /api/v1/me/analytics",
+              "GET /api/v1/me/activity"
+            ]
+          },
+          {
+            "group": "Services and levels",
+            "pages": [
+              "GET /api/v1/me/services",
+              "POST /api/v1/me/services",
+              "PATCH /api/v1/me/services/{id}",
+              "DELETE /api/v1/me/services/{id}",
+              "GET /api/v1/me/exercises",
+              "PATCH /api/v1/me/exercises",
+              "GET /api/v1/me/services/{id}/plan"
+            ]
+          },
+          {
+            "group": "Report",
+            "pages": [
+              "GET /api/v1/me/report",
+              "POST /api/v1/me/report/approvals"
+            ]
+          },
+          {
+            "group": "Requests",
+            "pages": [
+              "GET /api/v1/me/requests",
+              "PATCH /api/v1/me/requests/{id}",
+              "GET /api/v1/me/request-email",
+              "PATCH /api/v1/me/request-email"
+            ]
+          },
+          {
+            "group": "Suggestions",
+            "pages": [
+              "GET /api/v1/me/suggestions",
+              "PATCH /api/v1/me/suggestions/{id}"
+            ]
+          },
+          {
+            "group": "People",
+            "pages": [
+              "GET /api/v1/me/people",
+              "POST /api/v1/me/people",
+              "GET /api/v1/me/people/colleagues",
+              "PATCH /api/v1/me/people/{id}",
+              "DELETE /api/v1/me/people/{id}",
+              "GET /api/v1/me/people/invitations",
+              "POST /api/v1/me/people/invitations",
+              "DELETE /api/v1/me/people/invitations/{id}"
+            ]
+          },
+          {
+            "group": "Keys",
+            "pages": [
+              "GET /api/v1/me/keys",
+              "POST /api/v1/me/keys",
+              "DELETE /api/v1/me/keys/{id}"
+            ]
+          },
+          {
+            "group": "Ended",
+            "pages": [
+              "GET /api/v1/me/reviews",
+              "POST /api/v1/me/reviews"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Find a firm",
+        "href": "https://whogetsresults.com"
+      },
+      {
+        "label": "Your dashboard",
+        "href": "https://whogetsresults.com/dashboard"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Claim your page",
+      "href": "https://whogetsresults.com/claim"
+    }
+  },
+  "footer": {
+    "links": [
+      {
+        "header": "Who Gets Results",
+        "items": [
+          {
+            "label": "Find a firm",
+            "href": "https://whogetsresults.com"
+          },
+          {
+            "label": "How it works",
+            "href": "https://whogetsresults.com/how-it-works"
+          },
+          {
+            "label": "Getting to results",
+            "href": "https://whogetsresults.com/getting-to-results"
+          },
+          {
+            "label": "Founded by Ergoly",
+            "href": "https://www.ergoly.ai"
+          }
+        ]
+      },
+      {
+        "header": "For programs",
+        "items": [
+          {
+            "label": "OpenAPI document",
+            "href": "https://whogetsresults.com/openapi.json"
+          },
+          {
+            "label": "llms.txt",
+            "href": "https://whogetsresults.com/llms.txt"
+          },
+          {
+            "label": "Get a free key",
+            "href": "https://whogetsresults.com/auth.md"
+          },
+          {
+            "label": "Agent skill",
+            "href": "https://whogetsresults.com/.well-known/agent-skills/find-a-service-firm/SKILL.md"
+          }
+        ]
+      }
+    ]
+  },
+  "seo": {
+    "metatags": {
+      "canonical": "https://docs.whogetsresults.com"
+    }
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity",
+      "mcp",
+      "cursor",
+      "vscode"
+    ]
+  },
+  "markdown": {
+    "instructions": "Who Gets Results is the network of service firms that deliver results. Its API is at https://whogetsresults.com/api/v1 and its MCP server is at https://whogetsresults.com/mcp. This documentation site has an MCP server of its own that only searches these pages. A service's level is stated by the firm; when an answer has no level, say it is not stated and do not guess it."
+  },
+  "api": {
+    "playground": {
+      "display": "interactive",
+      "proxy": true
+    },
+    "examples": {
+      "languages": [
+        "curl",
+        "javascript",
+        "python"
+      ],
+      "defaults": "required"
+    }
+  },
+  "thumbnails": {
+    "preset": "minimal"
+  }
+}

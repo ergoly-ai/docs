@@ -1,0 +1,75 @@
+---
+title: "Your free report"
+description: "Read your services rewritten as the result a client pays for, and approve the version you want on your page."
+---
+
+The free report shows each service as it reads today, as an output and as an outcome. Nothing on your page changes until you approve it.
+
+The numbers are examples. Yours come from your own work.
+
+## Ask for it {#ask}
+
+Open [Getting to results](https://whogetsresults.com/getting-to-results#free-report) and give your work email. When your report is ready, it is under **Report** in your dashboard.
+
+## Read it {#read}
+
+You need your firm's key with `services:write`, because the report is private to your firm.
+
+```bash
+export NETWORK_KEY="<your key>"
+
+curl -sS "https://whogetsresults.com/api/v1/me/report" \
+  -H "Authorization: Bearer $NETWORK_KEY"
+```
+
+One service in the answer looks like this:
+
+```json
+{
+  "serviceId": "svc_…",
+  "name": "Appointment setting",
+  "today": "Outreach to the buyers you name, $4,500 a month.",
+  "output": {
+    "result": "A list of 300 buyers and a tested message, every month",
+    "work": "A buyer list and a tested message",
+    "price": "$4,500"
+  },
+  "outcome": { "result": "12 held meetings with your target buyers a month" },
+  "outcomePermitted": true
+}
+```
+
+`outcome` is `null` when there is no Outcome version. `approvals` holds the versions you have approved. If your firm has no report yet, the answer is 404.
+
+## Approve a version {#approve}
+
+Choose the `output` or the `outcome` version of one service, and send it with your own numbers:
+
+```bash
+export SERVICE_ID="<serviceId from your report>"
+
+curl -sS -X POST "https://whogetsresults.com/api/v1/me/report/approvals" \
+  -H "Authorization: Bearer $NETWORK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "serviceId": "'"$SERVICE_ID"'",
+    "version": "outcome",
+    "owedWithout": "nothing",
+    "result": {
+      "measure": "held meetings with your target buyers",
+      "number": "10",
+      "due": "a month"
+    }
+  }'
+```
+
+The level and the result go on your page at once, and the answer is the service. They are checked [as in any change to a service](/levels#checks).
+
+When a number of yours is the same as the report's example, add `"ours": true` to say it is your own. Without it, the call is refused.
+
+A person at your firm decides what to approve. An agent brings them the versions and asks for their numbers; it does not make one up.
+
+<Columns cols={2}>
+  <Card title="Levels, results and records" href="/levels">What each level needs, and how it is checked.</Card>
+  <Card title="Keys and limits" href="/keys">Make a key with the right scope.</Card>
+</Columns>

@@ -5,3 +5,6 @@
 # Draft content
 drafts/
 *.draft.mdx
+
+# The Who Gets Results docs: a Mintlify site of their own, at docs.whogetsresults.com
+whogetsresults/

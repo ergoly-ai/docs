@@ -3,18 +3,18 @@ title: "Manage your page"
 description: "Everything in a firm's or a partner's dashboard, as an API call and as an MCP tool."
 ---
 
-These calls act on the page your key belongs to, so none of them takes a slug. They are the same for a firm and for a partner. [Make a key](/network/keys#firm-key) in your dashboard first, then check which page it is for:
+These calls act on the page your key belongs to, so none of them takes a slug. They are the same for a firm and for a partner. [Make a key](/keys#firm-key) in your dashboard first, then check which page it is for:
 
 ```bash
 export NETWORK_KEY="<your key>"
 
-curl -sS "https://network.ergoly.ai/api/v1/me/firm" \
+curl -sS "https://whogetsresults.com/api/v1/me/firm" \
   -H "Authorization: Bearer $NETWORK_KEY"
 ```
 
 ## Every action {#actions}
 
-Paths are under `https://network.ergoly.ai/api/v1`.
+Paths are under `https://whogetsresults.com/api/v1`.
 
 | In the dashboard | API | MCP tool | Scope |
 | --- | --- | --- | --- |
@@ -23,13 +23,14 @@ Paths are under `https://network.ergoly.ai/api/v1`.
 | Move your page to a new address | `PATCH /me/firm` with `slug` | `update_profile` | `profile:write` |
 | List services | `GET /me/services` | `get_firm` with your slug | Any |
 | Add a service | `POST /me/services` | `update_service` | `services:write` |
-| Change a service | `PATCH /me/services/{id}` | `update_service` | `services:write` |
-| Set how every service is billed | `PATCH /me/firm` with `billingUnit` | `update_profile` | `profile:write` and `services:write` |
+| Change a service, or [state its level](/levels#state) | `PATCH /me/services/{id}` | `update_service` | `services:write` |
 | Remove a service | `DELETE /me/services/{id}` | `update_service` | `services:write` |
-| Read where you stand on being Verified | `GET /me/reviews` | `get_verification` | Any |
-| Ask for a review | `POST /me/reviews` | `request_review` | `profile:write` |
+| Read your [free report](/report) | `GET /me/report` | API only | `services:write` |
+| Approve a version from it | `POST /me/report/approvals` | API only | `services:write` |
 | Read your exercises | `GET /me/exercises` | `list_exercises` | `services:write` |
 | Save answers to an exercise | `PATCH /me/exercises` | `save_exercise` | `services:write` |
+| Read the plan your answers make | `GET /me/services/{id}/plan` | `get_service_plan` | `services:write` |
+| Choose and fill in page sections | `PATCH /me/firm` | `update_profile` | `profile:write` |
 | Read requests | `GET /me/requests` | `list_requests` | `requests:read` |
 | Move a request, or keep a note on it | `PATCH /me/requests/{id}` | `update_request` | `requests:write` |
 | Read suggestions | `GET /me/suggestions` | `list_suggestions` | Any |
@@ -39,16 +40,20 @@ Paths are under `https://network.ergoly.ai/api/v1`.
 | Read analytics | `GET /me/analytics` | `get_analytics` | `analytics:read` |
 | See what changed, and who changed it | `GET /me/activity` | `list_activity` | Any |
 | See who can open the dashboard | `GET /me/people` | API only | Any |
+| Invite a person | `POST /me/people/invitations` | API only | `people:write` |
+| Change who gets which emails, or hand over the page | `PATCH /me/people/{id}` | API only | `people:write` |
+| Take a person off the page | `DELETE /me/people/{id}` | API only | `people:write` |
+| Send requests to a shared address too | `PATCH /me/request-email` | API only | `profile:write` |
 | List, make and revoke keys | `/me/keys` | API only | `keys:write` |
 
-Claiming or creating a page is done [on the site](/network/pages), where a person signs in.
+Claiming or creating a page is done [on the site](/pages), where a person signs in.
 
 ## Change your profile {#profile}
 
 Send only the fields that change. `null` clears one.
 
 ```bash
-curl -sS -X PATCH "https://network.ergoly.ai/api/v1/me/firm" \
+curl -sS -X PATCH "https://whogetsresults.com/api/v1/me/firm" \
   -H "Authorization: Bearer $NETWORK_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -82,51 +87,43 @@ The change is live at once. `slug` moves the page to another address, and the ol
 - `founded` is a year, from 1600 to this year.
 - `industries` lists the industries you serve: up to 20, each up to 60 characters. A buyer's search can find you by them.
 
+### Page sections {#sections}
+
+A firm's page can show more about it: `cases`, `quotes`, `clients`, `approach`, `members`, `credentials`, `faqs`, and the numbers you are proudest of in `results`. Send any of them to `PATCH /me/firm`. `sections` sets which ones show, and in what order. The page for [changing your profile](/reference/your-firm/change-your-profile) has the fields of each.
+
+```json
+{
+  "faqs": [
+    { "question": "How soon can you start?", "answer": "Within a week of the first call." }
+  ]
+}
+```
+
 ### Fields on a partner's page {#partner-fields}
 
-A partner's page also has `offerName`, `runs`, `helps`, `steps`, `about` and `facts`: the name of what you offer, what it runs or where it works, the work it helps with, how a firm starts, and your company in one line and a few facts. The page for [changing your profile](/network/api/your-firm/change-your-profile) lists every field.
+A partner's page also has `offerName`, `runs`, `helps`, `steps`, `about` and `facts`: the name of what you offer, what it runs or where it works, the work it helps with, how a firm starts, and your company in one line and a few facts. The page for [changing your profile](/reference/your-firm/change-your-profile) lists every field.
 
 ## Keep your services current {#services}
 
 ```bash
-curl -sS -X POST "https://network.ergoly.ai/api/v1/me/services" \
+curl -sS -X POST "https://whogetsresults.com/api/v1/me/services" \
   -H "Authorization: Bearer $NETWORK_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Local SEO program",
-    "summary": "Listings, pages and reviews for every location.",
+    "summary": "Pages, reviews and profiles for every location.",
     "price": "$4,500 a month",
-    "billingUnit": "output"
+    "level": "output",
+    "work": "4 finished location pages a month"
   }'
 ```
 
-The answer has the service's `id`, which the calls to change and remove it take. To show that an AI teammate delivers a service, set `teammate` to its name and title. To show how it is billed, set `billingUnit` to `effort`, `output` or `outcome`.
-
-### Billing unit {#billing-unit}
-
-`billingUnit` says what a service is billed by:
-
-| Value | The buyer pays for |
-| --- | --- |
-| `effort` | The time the work takes, as with an hourly rate. |
-| `output` | A finished piece of work, as with a project price. |
-| `outcome` | A result. |
-
-Each service has its own. To set all of them at once, send `billingUnit` to `PATCH /me/firm`, with a key that has both `profile:write` and `services:write`. `null` clears it.
-
-```bash
-curl -sS -X PATCH "https://network.ergoly.ai/api/v1/me/firm" \
-  -H "Authorization: Bearer $NETWORK_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{ "billingUnit": "effort" }'
-```
-
-It is kept on the services, so a service you add later does not have it until you set it.
+The answer has the service's `id`, which the calls to change and remove it take. To show that an AI teammate delivers a service, set `teammate` to its name and title. To state how it is billed and what the client gets, send its `level` with what that level needs: [State a level](/levels#state) has a call for each one.
 
 ## Work through requests {#requests}
 
 ```bash
-curl -sS "https://network.ergoly.ai/api/v1/me/requests?stage=new" \
+curl -sS "https://whogetsresults.com/api/v1/me/requests?stage=new" \
   -H "Authorization: Bearer $NETWORK_KEY"
 ```
 
@@ -137,11 +134,24 @@ Reply to the buyer at the `email` on the request. The API sends no message for y
 Ergoly suggests changes to your page. Set `stage` to `accepted` and the suggested value goes live. Set it to `dismissed` and your page stays as it is; `new` brings a dismissed one back.
 
 ```bash
-curl -sS -X PATCH "https://network.ergoly.ai/api/v1/me/suggestions/<id>" \
+curl -sS -X PATCH "https://whogetsresults.com/api/v1/me/suggestions/<id>" \
   -H "Authorization: Bearer $NETWORK_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "stage": "accepted" }'
 ```
+
+## Share the page with your team {#people}
+
+Invite a person, and they join by signing in with that address:
+
+```bash
+curl -sS -X POST "https://whogetsresults.com/api/v1/me/people/invitations" \
+  -H "Authorization: Bearer $NETWORK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "email": "jane@example.com" }'
+```
+
+To send every request to a shared inbox as well, set it with `PATCH /me/request-email`. It is used once a person there confirms from the link they get.
 
 ## See how the page is doing {#analytics}
 
@@ -153,10 +163,10 @@ Give the agent a key with `profile:write` and `services:write`, and a routine li
 
 1. Read `GET /me/checklist` for what the page is missing.
 2. Read `GET /me/suggestions?stage=new` and bring them to a person to decide.
-3. Fill the gaps with facts the firm has stated, and nothing else.
+3. Fill the gaps with facts the firm has stated, and nothing else. That goes for levels and numbers too.
 4. Read `GET /me/activity` to confirm what changed.
 
 <Columns cols={2}>
-  <Card title="MCP server" href="/network/mcp">Give the same tools to an AI assistant.</Card>
-  <Card title="Errors and paging" href="/network/errors">Codes, cursors and safe retries.</Card>
+  <Card title="MCP server" href="/mcp-server">Give the same tools to an AI assistant.</Card>
+  <Card title="Errors and paging" href="/errors">Codes, cursors and safe retries.</Card>
 </Columns>

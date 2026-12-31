@@ -1,0 +1,44 @@
+---
+title: "Moving from network.ergoly.ai"
+sidebarTitle: "Moving from the old address"
+description: "What keeps working, what to change, and what each old field and value means now."
+---
+
+Who Gets Results replaces the Ergoly Network. The API and the MCP server are at `whogetsresults.com` now. An integration that calls `network.ergoly.ai` keeps working there.
+
+## What to change {#change}
+
+| | Before | Now |
+| --- | --- | --- |
+| API | `https://network.ergoly.ai/api/v1` | `https://whogetsresults.com/api/v1` |
+| MCP server | `https://network.ergoly.ai/mcp` | `https://whogetsresults.com/mcp` |
+| OpenAPI document | `https://network.ergoly.ai/openapi.json` | `https://whogetsresults.com/openapi.json` |
+| How a service is billed | `billingUnit` | `level` |
+| Where a firm stands | `level` | `standing` |
+
+## What stays the same {#same}
+
+- Your keys, `enk_…` and `enf_…`.
+- Every path, and every MCP tool name.
+- The MCP server's id, `ergoly-network`.
+- Signing in, which still happens on `network.ergoly.ai`.
+
+## The names from before {#names}
+
+| Old | When you send it | When you read it |
+| --- | --- | --- |
+| `billingUnit` on a service | Works, the same as `level`, and checked the same way | Equal to `level`, and there only when the firm stated it |
+| `billingUnit` on `PATCH /me/firm` | Works: states that level on every service. When one service cannot be there, nothing changes and the answer names it | On each service |
+| A firm's `level`: `outside`, `inside`, `verified` | | Gone. Read `standing` |
+| `levelLabel` | | New words: "Outcome-driven Studio", "Not stated" or "Partner" |
+| `level` or `levels` with those old values, in a search | Accepted and ignored | |
+| `aiNative` | Accepted, and changes nothing on the page | Gone |
+| `GET /me/reviews`, `get_verification` | Works | Your past reviews in `items`, with `canAsk: false` and the reason in `blocked` |
+| `POST /me/reviews`, `request_review` | Always answers 409, because reviews have ended | |
+
+In a search, `level` with `effort`, `output` or `outcome` is new. It means the same as `billingUnit`, which still works.
+
+<Columns cols={2}>
+  <Card title="Levels, results and records" href="/levels">What replaced reviews, field by field.</Card>
+  <Card title="MCP server" href="/mcp-server">The new address, ready to copy.</Card>
+</Columns>
