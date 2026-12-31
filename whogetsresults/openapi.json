@@ -3,7 +3,7 @@
   "info": {
     "title": "Who Gets Results API",
     "version": "1.0.0",
-    "description": "Who Gets Results is where a buyer, or an AI assistant working for one, finds a service firm by the work they need done and sees what is known of how each service is billed: for effort, for output, or for the outcome. Many pages were made from public information, and the firm has not confirmed them: `claimed` on a firm says whether it keeps its page itself.\n\nA service's `level` is `effort`, `output` or `outcome`, as the firm stated it. A service with no `level` is not stated; what a public source says is apart, in `fromPublicSource`. A firm's own level, in `standing`, is where most of its services sit, while the `level` filter finds a firm with any one service at that level: so a firm it finds may have another level, or none. A firm's own agent keeps the firm's page current with the firm's key.\n\nReads need no key. Every error is `{ \"error\": { \"code\", \"message\" } }`. Lists take `cursor` and `limit` and return `items`, `total` and `nextCursor`. Every response carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`, which are the minute's calls; a 429 carries `Retry-After`. A search for firms and a read of one also carry `RateLimit-Limit-Day` and `RateLimit-Remaining-Day`: the day's allowance and what is left of it, counted in firms in search results. Add `limit=5` to a first search. Each firm returned counts toward the day, and a search returns 24 when you leave `limit` out. A parameter an endpoint does not have is a 400 that names it. Without a key firms are found by a search, and a list stops at 100 firms; a firm's key, sent as \"Authorization: Bearer <key>\", lifts both. One address reads up to 500 firms a day in search results, or 100 read in full, with no key: a firm read in full counts as five in a search. A free key, from one call to `POST /api/v1/register`, raises that to 2,500 firms a day in search results, or 500 read in full, once its person confirms their email; until then it counts as no key. A firm's keys read as many. Over the day's limit, the 429 carries the day's numbers in the same headers, counted in firms in search results. How an agent gets one: https://whogetsresults.com/auth.md. The same tools are on the MCP server at `/mcp`."
+    "description": "Who Gets Results is where a buyer, or an AI assistant working for one, finds a service firm by the work they need done and sees what is known of how each service is billed: for effort, for output, or for the outcome. Many pages were made from public information, and the firm has not confirmed them: `claimed` on a firm says whether it keeps its page itself.\n\nA service's `level` is `effort`, `output` or `outcome`, as the firm stated it. A service with no `level` is not stated; what a public source says is apart, in `fromPublicSource`. A firm's own level, in `standing`, is the highest level any one of its services has, while the `level` filter finds a firm with any one service at that level: so a firm it finds may have another level, or none. A firm's own agent keeps the firm's page current with the firm's key.\n\nReads need no key. Every error is `{ \"error\": { \"code\", \"message\" } }`. Lists take `cursor` and `limit` and return `items`, `total` and `nextCursor`. Every response carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`, which are the minute's calls; a 429 carries `Retry-After`. A search for firms and a read of one also carry `RateLimit-Limit-Day` and `RateLimit-Remaining-Day`: the day's allowance and what is left of it, counted in firms in search results. Add `limit=5` to a first search. Each firm returned counts toward the day, and a search returns 24 when you leave `limit` out. A parameter an endpoint does not have is a 400 that names it. Without a key firms are found by a search, and a list stops at 100 firms; a firm's key, sent as \"Authorization: Bearer <key>\", lifts both. One address reads up to 500 firms a day in search results, or 100 read in full, with no key: a firm read in full counts as five in a search. A free key, from one call to `POST /api/v1/register`, raises that to 2,500 firms a day in search results, or 500 read in full, once its person confirms their email; until then it counts as no key. A firm's keys read as many. Over the day's limit, the 429 carries the day's numbers in the same headers, counted in firms in search results. How an agent gets one: https://whogetsresults.com/auth.md. The same tools are on the MCP server at `/mcp`."
   },
   "servers": [
     {
@@ -50,7 +50,7 @@
             "name": "level",
             "in": "query",
             "required": false,
-            "description": "Only firms with a service at this level, or at any of several with commas between: `effort` (the client pays for what goes in, such as time), `output` (finished work) or `outcome` (the result itself). It looks at each service, and not at the firm's own level in `standing`, which is where most of its services sit. The same as `billingUnit`.",
+            "description": "Only firms with a service at this level, or at any of several with commas between: `effort` (the client pays for what goes in, such as time), `output` (finished work) or `outcome` (the result itself). It looks at each service, and not at the firm's own level in `standing`, which is the highest level any one of its services has. The same as `billingUnit`.",
             "schema": {
               "type": "string",
               "examples": [
@@ -278,7 +278,7 @@
                     },
                     "levels": {
                       "type": "object",
-                      "description": "How the firms that answer the search bill, counted before `level` and `onRecord` are applied. The counts here are what the firms state themselves; `fromPublicSource` counts apart what only a public source says. `level` finds both kinds. A firm with services at two levels counts at both. On a first page.",
+                      "description": "How the firms that answer the search bill, for the work searched for. Each is counted among the firms `level` or `onRecord` would find, whether or not one was asked for. The counts here are what the firms state themselves; `fromPublicSource` counts apart what only a public source says. `level` finds both kinds. A firm with services at two levels counts at both. On a first page.",
                       "properties": {
                         "outcome": {
                           "type": "integer",
@@ -6946,7 +6946,7 @@
           },
           "standing": {
             "type": "object",
-            "description": "The firm's level: where most of its services sit, by what the firm stated. A partner has none. The `level` filter of a search looks at each service instead, so a firm it finds may have another level here, or none.",
+            "description": "The firm's level: the highest level any one of its services has, by what the firm stated. A partner has none. The `level` filter of a search looks at each service instead, so a firm it finds may have another level here, or none.",
             "properties": {
               "level": {
                 "type": [
@@ -7849,7 +7849,7 @@
           },
           "standing": {
             "type": "object",
-            "description": "The firm's level: where most of its services sit, by what the firm stated. A partner has none. The `level` filter of a search looks at each service instead, so a firm it finds may have another level here, or none.",
+            "description": "The firm's level: the highest level any one of its services has, by what the firm stated. A partner has none. The `level` filter of a search looks at each service instead, so a firm it finds may have another level here, or none.",
             "properties": {
               "level": {
                 "type": [
