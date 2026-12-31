@@ -193,6 +193,19 @@ curl -sS -X PATCH "https://whogetsresults.com/api/v1/me/exercises" \
 
 Once there is enough to publish, the answer has an `offer`. Send its price and summary to `PATCH /me/services/{id}` with the level: add `work` for Output, or `result` and `owedWithout` for Outcome. `GET /me/services/{id}/plan` gives the plan your answers make, and what is still to answer.
 
+## Clear a level {#clear}
+
+A firm can take a level back. Send `level` as `null`, alone:
+
+```bash
+curl -sS -X PATCH "https://whogetsresults.com/api/v1/me/services/$SERVICE_ID" \
+  -H "Authorization: Bearer $NETWORK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "level": null }'
+```
+
+The service reads **Not stated** again, with no result. If it had results on record, the record ends and does not come back by itself.
+
 ## On record {#record}
 
 An Outcome service is on record when records of the work show the result happened. The record is shown with its numbers, the period it covers and where the numbers came from.

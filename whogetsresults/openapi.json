@@ -1076,7 +1076,7 @@
       "patch": {
         "operationId": "updateMyFirm",
         "summary": "Change your profile",
-        "description": "Send only the fields to change. null clears a field. `slug` moves the page to a free address; the old one keeps leading to it.",
+        "description": "Send only the fields to change. null clears a field. `slug` moves the page to a free address; the old one keeps leading to it. `hidden: true` hides your page: buyers and search no longer see it, nothing is deleted, and `false` shows it again with everything on it. Your key and your dashboard work as before.",
         "tags": [
           "Your firm"
         ],
@@ -1970,13 +1970,17 @@
                       null
                     ],
                     "deprecated": true,
-                    "description": "States this level on every service. Send `level` on each service instead: output and outcome need more than the level."
+                    "description": "States this level on every service; null clears them all. Send `level` on each service instead: output and outcome need more than the level."
                   },
                   "slug": {
                     "type": "string",
                     "minLength": 2,
                     "maxLength": 60,
                     "description": "The page's address, the part after /f/ or /teammates/: lower-case letters, numbers and single hyphens. It must be free. The old address keeps leading to the page."
+                  },
+                  "hidden": {
+                    "type": "boolean",
+                    "description": "true hides your page: buyers and search no longer see it. Nothing is deleted. false shows it again."
                   },
                   "aiNative": {
                     "type": "boolean",
@@ -2022,6 +2026,16 @@
           },
           "403": {
             "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The address is another firm's, or Ergoly took the page down, so it cannot be shown from here.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2273,7 +2287,7 @@
                       "outcome",
                       null
                     ],
-                    "description": "What the client pays for. effort: what goes in, such as time. output: finished work. outcome: the result itself. output needs `work` and one price. outcome needs `result` and `owedWithout`. A level that has been stated can be changed but not cleared: null is then a 409."
+                    "description": "What the client pays for. effort: what goes in, such as time. output: finished work. outcome: the result itself. output needs `work` and one price. outcome needs `result` and `owedWithout`. null clears it: the service is back to not stated, without a result, and a record of it ends."
                   },
                   "result": {
                     "type": [
@@ -2412,7 +2426,7 @@
       "patch": {
         "operationId": "updateMyService",
         "summary": "Change a service, or state its level",
-        "description": "Send only what changes; null clears a field. `level` is how the service is billed. `output` needs `work`, the finished work, and one price for it. `outcome` needs `result`, with a measure, a number and a date, and `owedWithout`. With a base fee, a minimum or anything else owed when the result does not happen, an outcome is kept as `output`, with `owedWithout` of `part`. A price by the hour is `effort`. What was stated before is kept, and a new price or result is checked again. When something is missing, nothing changes and the 400 says what to send.",
+        "description": "Send only what changes; null clears a field. `level` is how the service is billed. `output` needs `work`, the finished work, and one price for it. `outcome` needs `result`, with a measure, a number and a date, and `owedWithout`. With a base fee, a minimum or anything else owed when the result does not happen, an outcome is kept as `output`, with `owedWithout` of `part`. A price by the hour is `effort`. `level: null` clears it: the service is back to not stated, without a result, and a record of it ends. What was stated before is kept, and a new price or result is checked again. When something is missing, nothing changes and the 400 says what to send.",
         "tags": [
           "Your firm"
         ],
@@ -2542,7 +2556,7 @@
                       "outcome",
                       null
                     ],
-                    "description": "What the client pays for. effort: what goes in, such as time. output: finished work. outcome: the result itself. output needs `work` and one price. outcome needs `result` and `owedWithout`. A level that has been stated can be changed but not cleared: null is then a 409."
+                    "description": "What the client pays for. effort: what goes in, such as time. output: finished work. outcome: the result itself. output needs `work` and one price. outcome needs `result` and `owedWithout`. null clears it: the service is back to not stated, without a result, and a record of it ends."
                   },
                   "result": {
                     "type": [
@@ -2655,16 +2669,6 @@
           },
           "404": {
             "description": "No such service.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "A stated level can be changed but not cleared.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7752,6 +7756,14 @@
           "updatedAt": {
             "type": "string",
             "description": "On one firm read in full."
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "true while you hide your page. Buyers and search do not see it, and everything on it is kept. Change it with `hidden` on your firm."
+          },
+          "takenDown": {
+            "type": "boolean",
+            "description": "true while Ergoly has taken the page down, which the firm cannot undo. Left out otherwise."
           },
           "categories": {
             "type": "array",

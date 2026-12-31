@@ -65,6 +65,19 @@ curl -sS -X PATCH "https://whogetsresults.com/api/v1/me/firm" \
 
 The change is live at once. `slug` moves the page to another address, and the old address keeps leading to it.
 
+### Hide your page {#hide}
+
+A firm can hide its page, and show it again any time. Send `hidden` with a key the firm made that has `profile:write`, or use **Profile** in the dashboard.
+
+```bash
+curl -sS -X PATCH "https://whogetsresults.com/api/v1/me/firm" \
+  -H "Authorization: Bearer $NETWORK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "hidden": true }'
+```
+
+While it is hidden, buyers and search do not see the page, and nothing is deleted. `"hidden": false` shows it again with everything on it. `GET /me/firm` always answers with `hidden`.
+
 ### Categories {#categories}
 
 `categories` files your firm under up to five kinds of work, so a buyer's search finds you even when your page words it another way. They are for the search only and are not shown on your page. `GET /categories` lists every category and subcategory with its id:
