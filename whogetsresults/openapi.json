@@ -2263,13 +2263,17 @@
                     "additionalProperties": false
                   },
                   "level": {
-                    "type": "string",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "enum": [
                       "effort",
                       "output",
-                      "outcome"
+                      "outcome",
+                      null
                     ],
-                    "description": "What the client pays for. effort: what goes in, such as time. output: finished work. outcome: the result itself. output needs `work` and one price. outcome needs `result` and `owedWithout`."
+                    "description": "What the client pays for. effort: what goes in, such as time. output: finished work. outcome: the result itself. output needs `work` and one price. outcome needs `result` and `owedWithout`. A level that has been stated can be changed but not cleared: null is then a 409."
                   },
                   "result": {
                     "type": [
@@ -2528,13 +2532,17 @@
                     "additionalProperties": false
                   },
                   "level": {
-                    "type": "string",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "enum": [
                       "effort",
                       "output",
-                      "outcome"
+                      "outcome",
+                      null
                     ],
-                    "description": "What the client pays for. effort: what goes in, such as time. output: finished work. outcome: the result itself. output needs `work` and one price. outcome needs `result` and `owedWithout`."
+                    "description": "What the client pays for. effort: what goes in, such as time. output: finished work. outcome: the result itself. output needs `work` and one price. outcome needs `result` and `owedWithout`. A level that has been stated can be changed but not cleared: null is then a 409."
                   },
                   "result": {
                     "type": [
@@ -3897,8 +3905,8 @@
       },
       "post": {
         "operationId": "addMyPerson",
-        "summary": "Give someone at your company in Ergoly access to your page",
-        "description": "For a firm that is a company in Ergoly. Its admins have access already. Anyone else there gets it this way, as a member. Other firms invite people by email.",
+        "summary": "Give someone in your company's Ergoly account access to your page",
+        "description": "For a firm whose people already sign in to Ergoly, the company that founded this network and provides AI teammates, with a company account there. The account's admins have access already. Anyone else there gets it this way, as a member. Other firms invite people by email.",
         "tags": [
           "Your firm"
         ],
@@ -3931,7 +3939,7 @@
                   "id": {
                     "type": "string",
                     "maxLength": 100,
-                    "description": "Someone at your company in Ergoly, from `GET /api/v1/me/people/colleagues`."
+                    "description": "Someone in your company's Ergoly account, from `GET /api/v1/me/people/colleagues`."
                   }
                 },
                 "required": [
@@ -3994,7 +4002,7 @@
             }
           },
           "409": {
-            "description": "Your firm is not a company in Ergoly. Invite them by email instead.",
+            "description": "Your firm has no company account on Ergoly. Invite them by email instead.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4027,8 +4035,8 @@
     "/api/v1/me/people/colleagues": {
       "get": {
         "operationId": "listMyColleagues",
-        "summary": "List the people at your company in Ergoly who cannot open your page",
-        "description": "Empty when your firm is not a company in Ergoly.",
+        "summary": "List the people in your company's Ergoly account who cannot open your page",
+        "description": "Empty when your firm has no company account on Ergoly, which most firms do not.",
         "tags": [
           "Your firm"
         ],
@@ -4289,7 +4297,7 @@
       "delete": {
         "operationId": "removeMyPerson",
         "summary": "Take a person off your page",
-        "description": "At once, and the API keys they made stop working. The owner cannot be removed: hand the page to someone else first. At a company in Ergoly they stay in the company, and its admins cannot be removed here.",
+        "description": "At once, and the API keys they made stop working. The owner cannot be removed: hand the page to someone else first. A person in your company's Ergoly account stays in that account, and its admins cannot be removed here.",
         "tags": [
           "Your firm"
         ],
@@ -4381,7 +4389,7 @@
             }
           },
           "409": {
-            "description": "The owner, or an admin of your company in Ergoly.",
+            "description": "The owner, or an admin of your company's account on Ergoly.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4600,7 +4608,7 @@
             }
           },
           "409": {
-            "description": "They are on the page or invited already, or your people are managed in your company in Ergoly.",
+            "description": "They are on the page or invited already, or your people are managed in your company's account on Ergoly.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6129,7 +6137,7 @@
           },
           "levelLabel": {
             "type": "string",
-            "description": "The level with what the firm calls itself: \"Outcome-driven Studio\". \"Not stated\" when it has none, and \"Partner\" for a partner."
+            "description": "The firm's level in words: \"Outcome-driven\". \"Not stated\" when it has none, and \"Partner\" for a partner."
           },
           "kind": {
             "type": "string",
@@ -6980,7 +6988,7 @@
           },
           "levelLabel": {
             "type": "string",
-            "description": "The level with what the firm calls itself: \"Outcome-driven Studio\". \"Not stated\" when it has none, and \"Partner\" for a partner."
+            "description": "The firm's level in words: \"Outcome-driven\". \"Not stated\" when it has none, and \"Partner\" for a partner."
           },
           "kind": {
             "type": "string",
@@ -7987,7 +7995,7 @@
       },
       "Teammate": {
         "type": "object",
-        "description": "What a partner offers: an AI teammate, which a firm hires and which joins its org chart on Ergoly; or with `kind` of `services`, the partner's services, asked for with a request to its slug. A field the partner has not given is left out.",
+        "description": "What a partner offers: an AI teammate, which a firm hires through Ergoly, the company that founded this network, to work on its team; or with `kind` of `services`, the partner's services, asked for with a request to its slug. A field the partner has not given is left out.",
         "properties": {
           "slug": {
             "type": "string"
@@ -9026,7 +9034,7 @@
                     "object",
                     "null"
                   ],
-                  "description": "The service as an outcome. null where outcome billing is not permitted.",
+                  "description": "The service as an outcome. Needed, unless outcomePermitted is false: then null.",
                   "properties": {
                     "result": {
                       "type": "string",
@@ -9313,7 +9321,7 @@
               "admin",
               "member"
             ],
-            "description": "`owner` manages the page and its people. `admin` runs a company in Ergoly. `member` does everything on the page but manage its people and make keys."
+            "description": "`owner` manages the page and its people. `admin` runs the firm's company account on Ergoly, if it has one. `member` does everything on the page but manage its people and make keys."
           },
           "emails": {
             "type": "object",
