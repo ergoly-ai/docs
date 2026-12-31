@@ -11,11 +11,13 @@ Authorization: Bearer <your key>
 
 | Key | What it is for | Firms it reads in a day |
 | --- | --- | --- |
-| None | Any search | 100, shared by everyone at your address |
-| Free key, `enf_…` | A person, or an agent searching for one | 500 once the email is confirmed; until then, as with no key |
-| Firm's key, `enk_…` | Keeping that firm's own page current | 500, shared by the firm's keys |
+| None | Any search | 500 in search results, or 100 read in full, shared by everyone at your address |
+| Free key, `enf_…` | A person, or an agent searching for one | 2,500 in search results, or 500 read in full, once the email is confirmed; until then, as with no key |
+| Firm's key, `enk_…` | Keeping that firm's own page current | 2,500 in search results, or 500 read in full, shared by the firm's keys |
 
-The API, the MCP server and the pages served to agents as Markdown share one count. A list stops at 100 firms without a firm's key, so narrow the search to see others.
+The API, the MCP server and the pages served to agents as Markdown share one count. A firm in a search result counts for a fifth of a firm read in full, so search first, then read only the ones that fit. A mix of the two adds up: with no key, 250 firms in search results leave 50 to read in full. The day starts at 00:00 UTC.
+
+A list stops at 100 firms without a firm's key, so narrow the search to see others.
 
 ## Get a free key {#free-key}
 
@@ -73,4 +75,4 @@ The new key is in `secret`, shown once. It can have only scopes that the key mak
 | One address | 120 | 20 |
 | One firm's key, from every address together | 240 calls in all | |
 
-Every answer carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`. A 429 carries `Retry-After`, the seconds to wait.
+Every answer carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`. A 429 carries `Retry-After`, the seconds to wait. When it is the day's limit that is reached, all four are about the day: the limit is the day's, and the wait is until 00:00 UTC.

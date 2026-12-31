@@ -40,7 +40,7 @@ None of these needs a key.
 
 | Tool | What it does |
 | --- | --- |
-| `search_firms` | Search firms in plain words, and keep only those with a level, size, age or industry you name. |
+| `search_firms` | Search firms in plain words, and keep only those with a level, a result on record, a size, an age or an industry you name. |
 | `get_firm` | Read one firm in full. |
 | `search_teammates` | Search what partners offer. |
 | `get_teammate` | Read one of them. |
@@ -49,7 +49,7 @@ None of these needs a key.
 
 ## Tools for your own page {#page-tools}
 
-These need your firm's key, with the scope shown.
+These need your firm's key, with the scope shown. An assistant sees them in the server's list once it connects with a firm's key; without one, the list has only the tools above.
 
 | Tool | What it does | Scope |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ These need your firm's key, with the scope shown.
 
 Your firm's keys are made in the dashboard or with the API, not over MCP, so a new one never lands in an assistant's conversation. Your [free report](/report), the people on your page and the shared address for requests are in the dashboard and the API too.
 
-<Note>**Worth knowing.** The server's name is still `ergoly-network`, so a setup you made before keeps working. Two older tools, `get_verification` and `request_review`, are there for the same reason: [reviews have ended](/moving#names).</Note>
+<Note>**Worth knowing.** The server's name is still `ergoly-network`, so a setup you made before keeps working. Two older tools, `get_verification` and `request_review`, are deprecated and stay for the same reason: [reviews have ended](/moving#names).</Note>
 
 ## Ask for a firm by its result {#by-result}
 
@@ -78,6 +78,10 @@ Your firm's keys are made in the dashboard or with the API, not over MCP, so a n
 ```json
 { "query": "bookkeeping in Atlanta", "level": "outcome" }
 ```
+
+`q` works in place of `query`. Add `"onRecord": true` to keep only firms with a [result on record](/levels#record). An answer carries the same `note`, `tryNext` and `levels` [as the API's](/search#empty).
+
+When a limit is reached, the tool's error says how many seconds to wait.
 
 <Columns cols={2}>
   <Card title="Keys and limits" href="/keys">Which key to give your assistant.</Card>

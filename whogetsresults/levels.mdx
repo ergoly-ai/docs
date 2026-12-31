@@ -18,6 +18,8 @@ Who Gets Results was founded by Ergoly, whose AI teammates help service firms ma
 
 ## Read a level, a result and a record {#read}
 
+<Note>**Illustrative.** Northline Bookkeeping is a made-up firm, and so are this record and its numbers.</Note>
+
 This is one service of `northline-bookkeeping`, as `GET /firms/{slug}` gives it:
 
 ```json
@@ -66,9 +68,11 @@ This is one service of `northline-bookkeeping`, as `GET /firms/{slug}` gives it:
 
 An Output service with `owedWithout` of `part` reads "Part paid on results". `billingUnit` is the old name for `level`, and always the same.
 
+A service can also carry `fromPublicSource`: how a public source says it is billed, where the firm has not stated it. It holds a `level`, the `source` (`website` for the firm's own site, `public` for another page), the `quote`, its `url` and `foundAt`, the day it was read. The firm has not confirmed it, so give it with its source and never as the firm's own word.
+
 ## Where the whole firm is {#firm}
 
-A firm's level is where most of its services sit: effort-driven, output-driven or outcome-driven, always with the count. It is in `standing`:
+A firm's level is where most of its services sit: effort-driven, output-driven or outcome-driven, always with the count. It is in `standing`, here for a made-up firm:
 
 ```json
 {
@@ -152,7 +156,7 @@ The level shows on your page at once. `POST /me/services` takes the same fields 
 - A base fee, a retainer or a minimum keeps an Outcome service at Output, with `owedWithout` of `part`. Read `level` in the answer. Costs you pay for the client, such as ad spend, do not count.
 - A new `price` on a stated service is checked too. It can be refused, or move an Outcome service to Output.
 - When something is missing, nothing changes and the 400 says what to send: "Give the number the client gets, such as 12. Send it as `result.number`."
-- You can change a stated level, and not clear it.
+- You can change a stated level, or [clear it](#clear).
 - Work that may not be billed on the outcome, such as an audit or a tax return, takes `"outcomePermitted": false`. Its page reads "Outcome billing is not permitted for this work", and Output is as high as it goes.
 
 Send only what changes. What you stated before is kept, and `null` takes back `result`, `work`, `workPrice` or `owedWithout`.
@@ -213,6 +217,8 @@ An Outcome service is on record when records of the work show the result happene
 - A record is not an opinion. It counts what happened: closes met, meetings held, invoices collected.
 - A record is not a guarantee. It says what happened in a stated period.
 - Any firm can earn it.
+
+For an agent choosing between firms, a current record is the strongest reason to prefer one: it is what the work shows, where a level and a result are what the firm says. To see only these firms, search with [`onRecord=true`](/search#filters).
 
 `record` is there while the record is current, which is twelve months after `to`, and while the service still states the result the record was checked against. Change the result, and the record no longer shows.
 

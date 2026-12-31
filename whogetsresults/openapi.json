@@ -3,7 +3,7 @@
   "info": {
     "title": "Who Gets Results API",
     "version": "1.0.0",
-    "description": "Find a service firm that fits, read what it offers and the result each service gives, and send it a request. Each service carries its level, as the firm stated it: `effort`, `output` or `outcome`. A service with no `level` is not stated. A firm's own agent keeps the firm's page current with the firm's key.\n\nReads need no key. Every error is `{ \"error\": { \"code\", \"message\" } }`. Lists take `cursor` and `limit` and return `items`, `total` and `nextCursor`. Every response carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`; a 429 carries `Retry-After`. Without a key firms are found by a search, and a list stops at 100 firms; a firm's key, sent as \"Authorization: Bearer <key>\", lifts both. One address reads up to 100 firms a day with no key. A free key, from one call to `POST /api/v1/register`, raises that to 500 once its person confirms their email; until then it counts as no key. A firm's keys read 500. How an agent gets one: https://whogetsresults.com/auth.md. The same tools are on the MCP server at `/mcp`."
+    "description": "Find a service firm that fits, read what it offers and the result each service gives, and send it a request. Each service carries its level, as the firm stated it: `effort`, `output` or `outcome`. A service with no `level` is not stated. A firm's own agent keeps the firm's page current with the firm's key.\n\nReads need no key. Every error is `{ \"error\": { \"code\", \"message\" } }`. Lists take `cursor` and `limit` and return `items`, `total` and `nextCursor`. Every response carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`; a 429 carries `Retry-After`. Without a key firms are found by a search, and a list stops at 100 firms; a firm's key, sent as \"Authorization: Bearer <key>\", lifts both. One address reads up to 500 firms a day in search results, or 100 read in full, with no key: a firm read in full counts as five in a search. A free key, from one call to `POST /api/v1/register`, raises that to 2,500 firms a day in search results, or 500 read in full, once its person confirms their email; until then it counts as no key. A firm's keys read as many. Over the day's limit, the 429 carries the day's numbers in the same headers, counted in firms in search results. How an agent gets one: https://whogetsresults.com/auth.md. The same tools are on the MCP server at `/mcp`."
   },
   "servers": [
     {
@@ -25,7 +25,7 @@
       "get": {
         "operationId": "searchFirms",
         "summary": "Search firms",
-        "description": "Free text, as a buyer would say it: the need, and any of a place, a budget, how to talk, when to start, paying for results, and the firm's size, age, billing and industries. \"local SEO in Seattle, $3,000 a month, Slack\", \"branding for healthcare, 50+ employees, founded before 2010, outcome-based pricing\". Words in `q` put the firms that fit first; `sizeRange`, `foundedFrom`, `foundedTo`, `industry` and `level` leave out every firm that is not so or does not say, with `q` or without. With `q`, each firm carries `match`, `fit` and `offer`: how it answers each part of the search. The closest fit is first; nobody pays to be first. Without a firm's key, `q` or one of those is needed (400 `search_required`).",
+        "description": "Free text, as a buyer would say it: the need, and any of a place, a budget, how to talk, when to start, paying for results, and the firm's size, age, billing and industries. \"local SEO in Seattle, $3,000 a month, Slack\", \"branding for healthcare, 50+ employees, founded before 2010, outcome-based pricing\". Words in `q` put the firms that fit first; `sizeRange`, `foundedFrom`, `foundedTo`, `industry`, `level` and `onRecord` leave out every firm that is not so or does not say, with `q` or without. With `q`, each firm carries `match`, `fit` and `offer`: how it answers each part of the search. A first page has `levels`, which counts what the firms that answer state, and, when the answer is empty or thin, `note` and `tryNext`: why, and what to change. The closest fit is first; nobody pays to be first. Without a firm's key, `q` or one of those is needed (400 `search_required`).",
         "tags": [
           "Find"
         ],
@@ -57,6 +57,15 @@
                 "outcome",
                 "output,outcome"
               ]
+            }
+          },
+          {
+            "name": "onRecord",
+            "in": "query",
+            "required": false,
+            "description": "`true`: only firms with a service whose result is on record, shown by the records of the work.",
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -242,6 +251,50 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "note": {
+                      "type": "string",
+                      "description": "Why the answer is empty or thin, or what stands out in it, in a sentence. On a first page, when there is something to say."
+                    },
+                    "tryNext": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "What to change to find more, or better, firms."
+                    },
+                    "levels": {
+                      "type": "object",
+                      "description": "What the firms that answer the search state themselves, counted before `level` and `onRecord` are applied. A firm with services at two levels counts at both. On a first page.",
+                      "properties": {
+                        "outcome": {
+                          "type": "integer",
+                          "description": "Firms with a service at outcome."
+                        },
+                        "output": {
+                          "type": "integer",
+                          "description": "Firms with a service at output."
+                        },
+                        "effort": {
+                          "type": "integer",
+                          "description": "Firms with a service at effort."
+                        },
+                        "notStated": {
+                          "type": "integer",
+                          "description": "Firms that have stated no level."
+                        },
+                        "onRecord": {
+                          "type": "integer",
+                          "description": "Firms with a result on record now."
+                        }
+                      },
+                      "required": [
+                        "outcome",
+                        "output",
+                        "effort",
+                        "notStated",
+                        "onRecord"
+                      ]
+                    },
                     "items": {
                       "type": "array",
                       "items": {
@@ -279,8 +332,28 @@
               }
             }
           },
+          "401": {
+            "description": "A key was sent and it is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`key_required`: without a firm's key a list stops at 100 firms. Search for something narrower.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -294,6 +367,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -346,6 +437,16 @@
               }
             }
           },
+          "401": {
+            "description": "A key was sent and it is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No such firm.",
             "content": {
@@ -367,7 +468,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -381,6 +482,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -391,7 +510,7 @@
       "post": {
         "operationId": "register",
         "summary": "Get a free key",
-        "description": "One call, no sign-in. Searching needs no key: this raises the limit from 100 firms a day to 500, once the person confirms their email from the link we send. Until then the key counts as no key. Call it only when the person has agreed, with their real name and email. The key is shown once. What is searched for with it is kept with their name and email. Five keys a day from one address.",
+        "description": "One call, no sign-in. Searching needs no key: this raises the limit from 500 firms a day in search results, or 100 read in full, to 2,500 firms a day in search results, or 500 read in full, once the person confirms their email from the link we send. Until then the key counts as no key. Call it only when the person has agreed, with their real name and email. The key is shown once. What is searched for with it is kept with their name and email. Five keys a day from one address.",
         "tags": [
           "Find"
         ],
@@ -447,11 +566,11 @@
                     },
                     "firmsPerDay": {
                       "type": "integer",
-                      "description": "Firms the key reads in a day now."
+                      "description": "Firms the key reads in full in a day now. A firm in a search's results counts as a fifth of one."
                     },
                     "firmsPerDayOnceConfirmed": {
                       "type": "integer",
-                      "description": "And once the person confirms their email."
+                      "description": "The same once the person confirms their email."
                     },
                     "confirmationEmail": {
                       "type": "string",
@@ -488,7 +607,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -502,6 +621,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -557,7 +694,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -571,6 +708,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -703,7 +858,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -717,6 +872,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -811,7 +984,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -825,6 +998,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -882,7 +1073,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -896,6 +1087,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -979,7 +1188,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -993,6 +1202,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -1054,7 +1281,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1068,6 +1295,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -2045,7 +2290,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2059,6 +2304,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -2144,7 +2407,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2158,6 +2421,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -2402,7 +2683,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2416,6 +2697,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -2678,7 +2977,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2692,6 +2991,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -2791,7 +3108,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2805,6 +3122,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -2925,7 +3260,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2939,6 +3274,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -3063,7 +3416,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3077,6 +3430,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -3196,7 +3567,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3210,6 +3581,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -3331,7 +3720,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3345,6 +3734,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -3473,7 +3880,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3487,6 +3894,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -3566,7 +3991,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3580,6 +4005,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -3666,7 +4109,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3680,6 +4123,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -3788,7 +4249,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3802,6 +4263,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -3888,7 +4367,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3902,6 +4381,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -4016,7 +4513,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4030,6 +4527,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -4118,7 +4633,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4132,6 +4647,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -4279,7 +4812,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4293,6 +4826,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -4403,7 +4954,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4417,6 +4968,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -4504,7 +5073,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4518,6 +5087,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -4622,7 +5209,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4636,6 +5223,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -4738,7 +5343,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4752,6 +5357,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -4813,7 +5436,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4827,6 +5450,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -5012,7 +5653,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5026,6 +5667,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -5110,7 +5769,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5124,6 +5783,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -5198,7 +5875,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5212,6 +5889,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -5391,7 +6086,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5405,6 +6100,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -5493,7 +6206,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5507,6 +6220,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -5709,7 +6440,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5723,6 +6454,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -5811,7 +6560,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5825,6 +6574,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -5927,7 +6694,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5941,6 +6708,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -6043,7 +6828,7 @@
             }
           },
           "429": {
-            "description": "Too many calls.",
+            "description": "Too many calls, or the day's firms are read. The headers are the numbers of the limit that was reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6057,6 +6842,24 @@
                   "type": "integer"
                 },
                 "description": "Seconds to wait."
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The limit."
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it."
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds until it starts again."
               }
             }
           }
@@ -6444,6 +7247,45 @@
                     "source",
                     "line",
                     "liveAt"
+                  ]
+                },
+                "fromPublicSource": {
+                  "type": "object",
+                  "description": "How a public source says the service is billed, when the firm has not stated it. The firm has not confirmed it: give it with its source, and never as the firm's own word.",
+                  "properties": {
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "effort",
+                        "output",
+                        "outcome"
+                      ]
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "website",
+                        "public"
+                      ],
+                      "description": "website: the firm's own site. public: another public page."
+                    },
+                    "quote": {
+                      "type": "string",
+                      "description": "The source's own words."
+                    },
+                    "url": {
+                      "type": "string",
+                      "description": "The page they are on."
+                    },
+                    "foundAt": {
+                      "type": "string",
+                      "description": "The day it was read, YYYY-MM-DD."
+                    }
+                  },
+                  "required": [
+                    "level",
+                    "source",
+                    "foundAt"
                   ]
                 },
                 "billingUnit": {
@@ -7297,6 +8139,45 @@
                     "liveAt"
                   ]
                 },
+                "fromPublicSource": {
+                  "type": "object",
+                  "description": "How a public source says the service is billed, when the firm has not stated it. The firm has not confirmed it: give it with its source, and never as the firm's own word.",
+                  "properties": {
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "effort",
+                        "output",
+                        "outcome"
+                      ]
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "website",
+                        "public"
+                      ],
+                      "description": "website: the firm's own site. public: another public page."
+                    },
+                    "quote": {
+                      "type": "string",
+                      "description": "The source's own words."
+                    },
+                    "url": {
+                      "type": "string",
+                      "description": "The page they are on."
+                    },
+                    "foundAt": {
+                      "type": "string",
+                      "description": "The day it was read, YYYY-MM-DD."
+                    }
+                  },
+                  "required": [
+                    "level",
+                    "source",
+                    "foundAt"
+                  ]
+                },
                 "billingUnit": {
                   "type": "string",
                   "enum": [
@@ -7959,6 +8840,45 @@
               "liveAt"
             ]
           },
+          "fromPublicSource": {
+            "type": "object",
+            "description": "How a public source says the service is billed, when the firm has not stated it. The firm has not confirmed it: give it with its source, and never as the firm's own word.",
+            "properties": {
+              "level": {
+                "type": "string",
+                "enum": [
+                  "effort",
+                  "output",
+                  "outcome"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "website",
+                  "public"
+                ],
+                "description": "website: the firm's own site. public: another public page."
+              },
+              "quote": {
+                "type": "string",
+                "description": "The source's own words."
+              },
+              "url": {
+                "type": "string",
+                "description": "The page they are on."
+              },
+              "foundAt": {
+                "type": "string",
+                "description": "The day it was read, YYYY-MM-DD."
+              }
+            },
+            "required": [
+              "level",
+              "source",
+              "foundAt"
+            ]
+          },
           "billingUnit": {
             "type": "string",
             "enum": [
@@ -8166,6 +9086,45 @@
                     "source",
                     "line",
                     "liveAt"
+                  ]
+                },
+                "fromPublicSource": {
+                  "type": "object",
+                  "description": "How a public source says the service is billed, when the firm has not stated it. The firm has not confirmed it: give it with its source, and never as the firm's own word.",
+                  "properties": {
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "effort",
+                        "output",
+                        "outcome"
+                      ]
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "website",
+                        "public"
+                      ],
+                      "description": "website: the firm's own site. public: another public page."
+                    },
+                    "quote": {
+                      "type": "string",
+                      "description": "The source's own words."
+                    },
+                    "url": {
+                      "type": "string",
+                      "description": "The page they are on."
+                    },
+                    "foundAt": {
+                      "type": "string",
+                      "description": "The day it was read, YYYY-MM-DD."
+                    }
+                  },
+                  "required": [
+                    "level",
+                    "source",
+                    "foundAt"
                   ]
                 },
                 "billingUnit": {
