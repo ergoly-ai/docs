@@ -30,12 +30,35 @@ Start with a small `limit`, such as 5. Each firm returned counts toward [your da
 
 `q` holds up to 300 characters. A parameter the search does not have is a 400 that names it and gives the ones there are, so a mistake is not taken for an answer: to search a city, use `place` or say it in `q`.
 
+### See how your words were read {#understood}
+
+Say it as you would to a person. "Someone to fix our books in Denver, under $2k a month" is read as the work, the place and the budget. `understoodAs` in the answer says how:
+
+```json
+{
+  "understoodAs": {
+    "by": "model",
+    "search": "Bookkeeping, in Denver, $2000 a month",
+    "services": ["Bookkeeping"],
+    "places": ["Denver"],
+    "budget": 2000
+  }
+}
+```
+
+It can also hold `clients` (who the work is for), `start`, `level`, `talk`, `teamSize`, `founded`, `remote` and `result`. `search` is the same search in plain words, and sent as `q` it finds the same firms. `result` is what you want at the end: use it to choose among the firms, since the search does not.
+
+An agent checks `understoodAs` against what its person meant. When a part is wrong, send the parts on their own.
+
+`by` is `model` when a language model read the words, and `rules` when they were plain enough without one, or you sent a part on its own.
+
 ### Say a part on its own {#parts}
 
 A program can send some parts of a search on their own. They mean the same as in `q`:
 
 | Parameter | What it says |
 | --- | --- |
+| `for` | Who the work is for, as in `restaurants` or `law firms` |
 | `place` | Where the firm should be: `Seattle`, `Portland, OR`, `Texas` |
 | `budget` | Dollars a month, as in `3000` |
 | `start` | `right away`, `this week`, `this month` or `later` |
