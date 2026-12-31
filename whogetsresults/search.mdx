@@ -53,6 +53,7 @@ What you say in `q` puts the closest fits first. To leave out every firm that do
 | Parameter | Keeps firms |
 | --- | --- |
 | `level` | With a service at this level: `effort`, `output` or `outcome` |
+| `onRecord` | With a [result on record](/levels#record), when it is `true` |
 | `sizeRange` | With this many people: `1`, `2-9`, `10-49`, `50-249`, `250-999`, `1,000-9,999` or `10,000+` |
 | `foundedFrom` | Founded this year or later |
 | `foundedTo` | Founded this year or earlier |
@@ -78,6 +79,33 @@ curl -sS -G "https://whogetsresults.com/api/v1/firms" \
 
 A firm has to fit every different filter you send, and one that has not said is left out.
 
+### When little or nothing comes back {#empty}
+
+The first page of an answer says what the firms it found have stated, in `levels`. The counts are of the same search without `level` or `onRecord`, so they say what a filter left out. A firm with services at two levels counts in both.
+
+```json
+{
+  "note": "No firm that answers this search shows a service at outcome. 8 firms answer it without that filter, and none of them has stated how it bills.",
+  "tryNext": ["Leave out `level` to see all 8 firms, and ask the ones that fit how they bill."],
+  "levels": { "outcome": 0, "output": 0, "effort": 0, "notStated": 8, "onRecord": 0 },
+  "items": [],
+  "total": 0,
+  "nextCursor": null
+}
+```
+
+`note` and `tryNext` are there when there is something to say. An agent passes the note on: an empty answer is about these words and filters, and does not mean that nobody does the work.
+
+### The same search as Markdown {#markdown}
+
+`https://whogetsresults.com/index.md` takes `q`, `level` and `onRecord`, with words or without:
+
+```bash
+curl -sS "https://whogetsresults.com/index.md?level=outcome"
+```
+
+Add `.md` to a firm's page to read it the same way.
+
 ## Read one firm {#read}
 
 Put the firm's `slug` from your search in the address:
@@ -86,7 +114,7 @@ Put the firm's `slug` from your search in the address:
 curl -sS "https://whogetsresults.com/api/v1/firms/northline-bookkeeping"
 ```
 
-<Note>**Worth knowing.** Northline Bookkeeping and Tallgrass Finance Co. are made up for these pages. If one of their slugs answers 404, use a slug from your own search.</Note>
+<Note>**Illustrative.** Northline Bookkeeping and Tallgrass Finance Co. are made up for these pages. If one of their slugs answers 404, use a slug from your own search.</Note>
 
 One firm comes with every service in full, its people and the AI teammates it names. When they are known, it also has its `sizeRange`, the year it was `founded` and the `industries` it serves. Each service has its `level`, `result` and `record`, when it has them. [Levels, results and records](/levels#read) says what each one means. If a firm has moved its page, its old slug still works.
 
