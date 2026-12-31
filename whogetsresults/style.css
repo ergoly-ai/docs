@@ -1,0 +1,44 @@
+/* Who Gets Results: paper, ink and marker, from the brand kit's tokens.
+   Mintlify loads every .css file in the folder on every page.
+   Archivo comes from docs.json; only the mono face is declared here. */
+
+@font-face { font-family: "WGR Mono"; src: url("/fonts/IBMPlexMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "WGR Mono"; src: url("/fonts/IBMPlexMono-Medium.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+
+:root {
+  --wgr-rule: #d6d3c7;
+  --wgr-raised: #fbfaf5;
+  --wgr-ink: #141412;
+  --wgr-soft: #5a584f;
+}
+.dark {
+  --wgr-rule: #2e2d28;
+  --wgr-raised: #1c1c19;
+  --wgr-ink: #f4f2ea;
+  --wgr-soft: #a9a69a;
+}
+
+/* Headlines: heavy and tight. */
+#page-title, #content-area h1, #content-area h2 { letter-spacing: -0.025em; }
+#content-area h3 { letter-spacing: -0.015em; }
+
+/* Data and code. */
+code, pre, kbd { font-family: "WGR Mono", ui-monospace, Menlo, monospace !important; }
+
+/* Square corners and hairlines, no shadows. */
+#navbar a, #navbar button, #sidebar a, #content-area .card, #content-area .callout,
+#content-area .code-block, #content-area pre, #content-area :not(pre) > code,
+#content-area button { border-radius: 2px !important; }
+#content-area .card, #content-area .callout, #content-area .code-block { box-shadow: none !important; }
+#content-area .card { background: var(--wgr-raised); border-color: var(--wgr-rule); }
+#content-area .card:hover { border-color: var(--wgr-ink) !important; }
+#content-area th { font-family: "WGR Mono", ui-monospace, Menlo, monospace; font-weight: 500; font-size: 0.75rem; }
+#content-area td, #content-area th { border-color: var(--wgr-rule); }
+.code-block div, .rounded-2xl, .rounded-xl { border-radius: 2px !important; }
+
+/* Ink, not the theme's blue gray. */
+#page-title, #content-area h1, #content-area h2, #content-area h3, #content-area h4 { color: var(--wgr-ink) !important; }
+
+/* The one marker button: ink words on the marker, in both themes. */
+#navbar #topbar-cta-button a > span:first-child { background: #d7ff3a !important; border-radius: 2px !important; opacity: 1 !important; }
+#navbar #topbar-cta-button a * { color: #141412 !important; }

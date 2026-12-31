@@ -6,6 +6,7 @@ The public documentation and changelog for Ergoly, at https://docs.ergoly.ai. Bu
 - `docs.json` holds the site name, colours, fonts, navigation and redirects.
 - `snippets/` holds the `SlackScene` component and the changelog entry bodies. Files there never render as pages.
 - `images/` holds the diagrams and the portraits the Slack scenes use.
+- `whogetsresults/` is another site: the docs of [Who Gets Results](https://whogetsresults.com), served at https://docs.whogetsresults.com. It has its own `docs.json` and [README](whogetsresults/README.md), and is not part of this one.
 
 Writing and terminology rules are in [AGENTS.md](AGENTS.md).
 
@@ -22,4 +23,4 @@ mint broken-links --check-anchors --check-redirects
 
 ## Publishing
 
-A push to `main` deploys through the Mintlify GitHub app. The site is served at the Mintlify subdomain and at docs.ergoly.ai.
+A push to `main` deploys through the Mintlify GitHub app. The site is served at the Mintlify subdomain and at docs.ergoly.ai. The Who Gets Results docs publish from the same push, through a Mintlify project of their own.

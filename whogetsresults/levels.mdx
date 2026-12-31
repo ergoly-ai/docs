@@ -1,0 +1,224 @@
+---
+title: "Levels, results and records"
+sidebarTitle: "Levels and records"
+description: "What Effort, Output and Outcome mean, how a firm states a level and a result, and what it means to be on record."
+---
+
+A level belongs to a service. It says how that service is billed and who carries the risk. The firm states it, and nobody else can.
+
+| Level | You pay for | The risk | `level` |
+| --- | --- | --- | --- |
+| **Effort** | What goes in: time, tokens, materials | Yours. You pay whether or not the work turns out right. | `effort` |
+| **Output** | Finished work: projects, deliverables | Shared. The firm owns the output, you own the outcome. | `output` |
+| **Outcome** | The result itself | The firm's. It is paid only when the result happens. | `outcome` |
+
+A service the firm has not stated reads **Not stated**: how it is billed is not known yet. In the API it has no `level`. It is never a guess, so do not work one out from the price.
+
+Who Gets Results was founded by Ergoly, whose AI teammates help service firms make these moves.
+
+## Read a level, a result and a record {#read}
+
+This is one service of `northline-bookkeeping`, as `GET /firms/{slug}` gives it:
+
+```json
+{
+  "id": "svc_northline-bookkeeping_1",
+  "name": "Monthly close",
+  "summary": "Books reconciled, reviewed and closed for the month.",
+  "price": "$1,200 a close",
+  "level": "outcome",
+  "billingUnit": "outcome",
+  "result": {
+    "measure": "books closed",
+    "number": "5th",
+    "due": "of the month",
+    "line": "Books closed by the 5th of the month"
+  },
+  "owedWithout": "nothing",
+  "outcomePermitted": true,
+  "statedBy": "firm",
+  "statedAt": "2026-10-12T15:00:00.000Z",
+  "record": {
+    "id": "rcd_northline-bookkeeping_1",
+    "result": "Books closed by the 5th of the month",
+    "from": "2025-12-01",
+    "to": "2026-11-30",
+    "figures": "Met in 31 of 33 monthly closes",
+    "met": 31,
+    "of": 33,
+    "unit": "monthly closes",
+    "source": "From the records of the work.",
+    "line": "Met in 31 of 33 monthly closes, December 2025 to November 2026. From the records of the work.",
+    "liveAt": "2026-11-30T18:00:00.000Z"
+  }
+}
+```
+
+| Field | Holds |
+| --- | --- |
+| `level` | `effort`, `output` or `outcome` |
+| `result` | What the client gets: a `measure`, a `number`, when it is `due`, and the same as one `line` |
+| `work`, `workPrice` | The finished work, for output, and its price when it has its own |
+| `owedWithout` | What the client owes when the result does not happen: `nothing` or `part`. Left out when the firm has not said |
+| `outcomePermitted` | `false` for work that may not be billed on the outcome, such as an audit |
+| `statedBy`, `statedAt` | Always `firm`, and when |
+| `record` | What the records of the work show, while the service is on record |
+
+An Output service with `owedWithout` of `part` reads "Part paid on results". `billingUnit` is the old name for `level`, and always the same.
+
+## Where the whole firm is {#firm}
+
+A firm's level is where most of its services sit: effort-driven, output-driven or outcome-driven, always with the count. It is in `standing`:
+
+```json
+{
+  "level": "outcome",
+  "count": 3,
+  "total": 4,
+  "words": "Outcome-driven · 3 of 4 services",
+  "whoGetsResults": true,
+  "onRecord": ["Monthly close", "Collections"]
+}
+```
+
+`whoGetsResults` is `true` for an outcome-driven firm with results on record. Say "Northline Bookkeeping is who gets results" only then. `level` is `null` and `words` is "Not stated" when the firm has no level. Partners have no `standing`, and their services have no level.
+
+## Write a result {#result}
+
+A result has three parts: a measure, a number and a date. A buyer can check it without asking the firm.
+
+| As a capability | As a result |
+| --- | --- |
+| Search engine optimization | SEO: top 3 on Google for 10 agreed keywords within 6 months |
+| Monthly bookkeeping | Bookkeeping: books closed by the 5th of the month |
+
+## State a level {#state}
+
+In your dashboard, open **Services**, edit a service and choose its level. With the API, send it to `PATCH /me/services/{id}`, with a key that has `services:write`. Over MCP, use `update_service`.
+
+```bash
+export NETWORK_KEY="<your key>"
+export SERVICE_ID="<service id>"
+```
+
+**Effort** needs nothing more:
+
+```bash
+curl -sS -X PATCH "https://whogetsresults.com/api/v1/me/services/$SERVICE_ID" \
+  -H "Authorization: Bearer $NETWORK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "level": "effort" }'
+```
+
+**Output** needs `work`, the finished work, and one price for it, in `price` or `workPrice`:
+
+```bash
+curl -sS -X PATCH "https://whogetsresults.com/api/v1/me/services/$SERVICE_ID" \
+  -H "Authorization: Bearer $NETWORK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "level": "output",
+    "price": "$1,800 a report",
+    "work": "A ten-page board report"
+  }'
+```
+
+**Outcome** needs a `result` with all three parts, and `owedWithout`:
+
+```bash
+curl -sS -X PATCH "https://whogetsresults.com/api/v1/me/services/$SERVICE_ID" \
+  -H "Authorization: Bearer $NETWORK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "level": "outcome",
+    "price": "$1,200 a close",
+    "owedWithout": "nothing",
+    "result": {
+      "measure": "books closed",
+      "number": "5th",
+      "due": "of the month",
+      "line": "Books closed by the 5th of the month"
+    }
+  }'
+```
+
+`line` is your own wording of the result, and has to include its number. Leave it out and the parts are joined: "12 held meetings a month".
+
+The level shows on your page at once. `POST /me/services` takes the same fields for a new service.
+
+### How it is checked {#checks}
+
+- A price by the hour is Effort. With any other level it is refused.
+- A base fee, a retainer or a minimum keeps an Outcome service at Output, with `owedWithout` of `part`. Read `level` in the answer. Costs you pay for the client, such as ad spend, do not count.
+- A new `price` on a stated service is checked too. It can be refused, or move an Outcome service to Output.
+- When something is missing, nothing changes and the 400 says what to send: "Give the number the client gets, such as 12. Send it as `result.number`."
+- You can change a stated level, and not clear it.
+- Work that may not be billed on the outcome, such as an audit or a tax return, takes `"outcomePermitted": false`. Its page reads "Outcome billing is not permitted for this work", and Output is as high as it goes.
+
+Send only what changes. What you stated before is kept, and `null` takes back `result`, `work`, `workPrice` or `owedWithout`.
+
+## Move a service up {#move}
+
+Each step is an upgrade.
+
+| Move | What it takes |
+| --- | --- |
+| Effort to output: **Standardize your offer.** | Name the finished work and set one price. |
+| Output to outcome: **Own more of the work to drive results.** | Name the result you can manage and stand behind. |
+| Outcome to on record: **Put results on record.** | Let the records of the work show it happened. |
+
+Under **Results** in your dashboard, each service has an exercise for its next step:
+
+- **Standardize the work** takes a service from effort to output. You write down what runs the work today, give one job to an AI teammate, and price the finished piece.
+- **Own the result** takes it from output to outcome. You name the result and how you both measure it, write three ways to buy it, and keep count of which one clients choose.
+
+Your answers stay off your page. When there are enough of them, the exercise shows the offer they make, and **Put it on your page** updates the service.
+
+With the API, send the answers you have, and send more later. An empty answer clears one.
+
+```bash
+curl -sS -X PATCH "https://whogetsresults.com/api/v1/me/exercises" \
+  -H "Authorization: Bearer $NETWORK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "service": "'"$SERVICE_ID"'",
+    "kind": "outcome",
+    "answers": {
+      "result": "A first meeting with a qualified buyer",
+      "measure": "The meeting is on the calendar and the buyer shows up",
+      "outcomePrice": "$600 a meeting"
+    }
+  }'
+```
+
+Once there is enough to publish, the answer has an `offer`. Send its price and summary to `PATCH /me/services/{id}` with the level: add `work` for Output, or `result` and `owedWithout` for Outcome. `GET /me/services/{id}/plan` gives the plan your answers make, and what is still to answer.
+
+## Clear a level {#clear}
+
+A firm can take a level back. Send `level` as `null`, alone:
+
+```bash
+curl -sS -X PATCH "https://whogetsresults.com/api/v1/me/services/$SERVICE_ID" \
+  -H "Authorization: Bearer $NETWORK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "level": null }'
+```
+
+The service reads **Not stated** again, with no result. If it had results on record, the record ends and does not come back by itself.
+
+## On record {#record}
+
+An Outcome service is on record when records of the work show the result happened. The record is shown with its numbers, the period it covers and where the numbers came from.
+
+- A record is not an opinion. It counts what happened: closes met, meetings held, invoices collected.
+- A record is not a guarantee. It says what happened in a stated period.
+- Any firm can earn it.
+
+`record` is there while the record is current, which is twelve months after `to`, and while the service still states the result the record was checked against. Change the result, and the record no longer shows.
+
+A record is not something a key can write. To talk about records for one of your services, open **Results** in your dashboard and write to us or book a call.
+
+<Columns cols={2}>
+  <Card title="Your free report" href="/report">Your services, rewritten as the result a client pays for.</Card>
+  <Card title="Manage your page" href="/manage">Every other dashboard action.</Card>
+</Columns>

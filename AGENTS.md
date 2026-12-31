@@ -19,7 +19,6 @@ The person who runs an agency on Ergoly. Write for them, in the words the contro
 
 - **Worker**, never "AI teammate", "agent" or "bot". A worker is an AI member of the company.
 - **Company**, never "organization" or "org", except once in the glossary as the API's name for it.
-- **AI teammate** is right in the Network section only (`network.mdx`, `network/`): it is the word on network.ergoly.ai, for an AI member of any firm's team. That section also says **firm**, not agency, since the Network lists studios and consultancies too, and **partner** for a product company that offers firms something.
 - **Client**: a customer of the agency. Acme and Globex are the example clients.
 - **AI Admin**: the built-in worker that sets things up. Ada in examples.
 - The cast of the examples: Nora (worker), Ada (AI Admin), Sam (you), Priya (teammate), Daniel at Acme, Mei at Globex.
@@ -64,19 +63,9 @@ bun -e 'import { buildOpenApiDocument } from "@/lib/platform-api/docs/document";
 
 Then run `bun scripts/apply-titles.ts` from this repo: it replaces each operation's summary with the short page title in `scripts/titles.json` (a verb and a noun, "Create a worker", never a sentence that lists what else the call does) and fails if an operation has no title or a title has no operation. Then, if an operation was added or removed, update the matching group in `docs.json` (a listed endpoint that is gone fails `mint validate`; a new one is invisible until listed), run `mint validate`, and commit. Refresh it whenever a control release changes the API; the changelog entry for that release is the cue. The `auth` and `errors` tags have no operations; their prose lives on the introduction page.
 
-## Network section
+## Who Gets Results has its own docs
 
-The **Network** tab documents the Ergoly Network (network.ergoly.ai): its API, its MCP server and how a firm or partner manages its page. The guides are `network.mdx` and `network/*.mdx`. The endpoint pages come from `network-openapi.json`, generated from the Network's own code, so never write one by hand or edit the spec. To refresh it, from an up-to-date `main` of the `network` repo:
-
-```bash
-NODE_ENV=production bun --conditions react-server -e 'import { openapi } from "@/lib/api/openapi"; await Bun.write("<path to docs>/network-openapi.json", JSON.stringify(openapi(), null, 2) + "\n")'
-```
-
-Then list a new operation in the Network tab of `docs.json`, add it to the table on `network/manage.mdx` and, if it has a tool, to `network/mcp.mdx`, and run the checks. Refresh it whenever the Network's API changes.
-
-The staff API is never documented here: this repo and site are public. Its guide is `docs/staff-api.md` in the `network` repo.
-
-Examples use made-up names (`example-studio`, Jane Doe), never a firm on the Network.
+Who Gets Results (https://whogetsresults.com), the network of service firms, was documented here under `/network` and is not any more. Its docs are a separate Mintlify site at https://docs.whogetsresults.com, kept in the `whogetsresults/` folder with its own `docs.json`, `AGENTS.md` and `README.md`. `.mintignore` leaves that folder out of this site, and `docs.json` redirects the old `/network` addresses there. Keep the two apart: do not describe one product in the other's pages, and follow that folder's own rules when you work in it.
 
 ## Content boundaries
 

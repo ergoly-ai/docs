@@ -1,13 +1,13 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Ergoly Network API",
+    "title": "Who Gets Results API",
     "version": "1.0.0",
-    "description": "Find a service firm that fits, read what it offers, and send it a request. A firm's own agent keeps the firm's page current with the firm's key.\n\nReads need no key. Every error is `{ \"error\": { \"code\", \"message\" } }`. Lists take `cursor` and `limit` and return `items`, `total` and `nextCursor`. Every response carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`; a 429 carries `Retry-After`. Without a key firms are found by a search, and a list stops at 100 firms; a firm's key, sent as \"Authorization: Bearer <key>\", lifts both. One address reads up to 100 firms a day with no key. A free key, from one call to `POST /api/v1/register`, raises that to 500 once its person confirms their email; until then it counts as no key. A firm's keys read 500. How an agent gets one: https://network.ergoly.ai/auth.md. The same tools are on the MCP server at `/mcp`."
+    "description": "Find a service firm that fits, read what it offers and the result each service gives, and send it a request. Each service carries its level, as the firm stated it: `effort`, `output` or `outcome`. A service with no `level` is not stated. A firm's own agent keeps the firm's page current with the firm's key.\n\nReads need no key. Every error is `{ \"error\": { \"code\", \"message\" } }`. Lists take `cursor` and `limit` and return `items`, `total` and `nextCursor`. Every response carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`; a 429 carries `Retry-After`. Without a key firms are found by a search, and a list stops at 100 firms; a firm's key, sent as \"Authorization: Bearer <key>\", lifts both. One address reads up to 100 firms a day with no key. A free key, from one call to `POST /api/v1/register`, raises that to 500 once its person confirms their email; until then it counts as no key. A firm's keys read 500. How an agent gets one: https://whogetsresults.com/auth.md. The same tools are on the MCP server at `/mcp`."
   },
   "servers": [
     {
-      "url": "https://network.ergoly.ai"
+      "url": "https://whogetsresults.com"
     }
   ],
   "tags": [
@@ -25,7 +25,7 @@
       "get": {
         "operationId": "searchFirms",
         "summary": "Search firms",
-        "description": "Free text, as a buyer would say it: the need, and any of a place, a budget, how to talk, when to start, paying for results, and the firm's size, age, billing and industries. \"local SEO in Seattle, $3,000 a month, Slack\", \"branding for healthcare, 50+ employees, founded before 2010, outcome-based pricing\". Words in `q` put the firms that fit first; `sizeRange`, `foundedFrom`, `foundedTo`, `industry` and `billingUnit` leave out every firm that is not so or does not say, with `q` or without. With `q`, each firm carries `match`, `fit` and `offer`: how it answers each part of the search. The closest fit is first; nobody pays to be first. Without a firm's key, `q` or one of those is needed (400 `search_required`).",
+        "description": "Free text, as a buyer would say it: the need, and any of a place, a budget, how to talk, when to start, paying for results, and the firm's size, age, billing and industries. \"local SEO in Seattle, $3,000 a month, Slack\", \"branding for healthcare, 50+ employees, founded before 2010, outcome-based pricing\". Words in `q` put the firms that fit first; `sizeRange`, `foundedFrom`, `foundedTo`, `industry` and `level` leave out every firm that is not so or does not say, with `q` or without. With `q`, each firm carries `match`, `fit` and `offer`: how it answers each part of the search. The closest fit is first; nobody pays to be first. Without a firm's key, `q` or one of those is needed (400 `search_required`).",
         "tags": [
           "Find"
         ],
@@ -50,15 +50,88 @@
             "name": "level",
             "in": "query",
             "required": false,
-            "description": "Only firms at this level.",
+            "description": "Only firms with a service at this level, or at any of several with commas between: `effort` (the client pays for what goes in, such as time), `output` (finished work) or `outcome` (the result itself). The same as `billingUnit`.",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "outcome",
+                "output,outcome"
+              ]
+            }
+          },
+          {
+            "name": "place",
+            "in": "query",
+            "required": false,
+            "description": "Where the firm should be: `Seattle`, `Portland, OR`, `Texas`. The same as \"in Seattle\" in `q`. Give it again for any of several.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 80
+              }
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "budget",
+            "in": "query",
+            "required": false,
+            "description": "Dollars a month, as in `budget=3000`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "description": "When the work should start.",
             "schema": {
               "type": "string",
               "enum": [
-                "outside",
-                "inside",
-                "verified"
+                "right away",
+                "this week",
+                "this month",
+                "later"
               ]
             }
+          },
+          {
+            "name": "pay",
+            "in": "query",
+            "required": false,
+            "description": "`results`: firms that bill a service by outcome come first. The same as \"pay for results\" in `q`. To see only those firms, send `level=outcome`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "results"
+              ]
+            }
+          },
+          {
+            "name": "talk",
+            "in": "query",
+            "required": false,
+            "description": "How the buyer wants to talk. Give it again for another.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "Slack",
+                  "Email",
+                  "Meetings",
+                  "Phone",
+                  "In person",
+                  "Teams"
+                ]
+              }
+            },
+            "style": "form",
+            "explode": true
           },
           {
             "name": "sizeRange",
@@ -124,7 +197,7 @@
             "name": "billingUnit",
             "in": "query",
             "required": false,
-            "description": "Only firms with a service billed by this: `effort` (the time the work takes), `output` (a finished piece of work) or `outcome` (a result). Give it again for any of several.",
+            "description": "Only firms with a service billed for this: `effort` (what goes in, such as time), `output` (finished work) or `outcome` (the result itself). Give it again for any of several.",
             "schema": {
               "type": "array",
               "items": {
@@ -1003,7 +1076,7 @@
       "patch": {
         "operationId": "updateMyFirm",
         "summary": "Change your profile",
-        "description": "Send only the fields to change. null clears a field. `billingUnit` sets what every service is billed by, and needs the `services:write` scope too. `slug` moves the page to a free address; the old one keeps leading to it.",
+        "description": "Send only the fields to change. null clears a field. `slug` moves the page to a free address; the old one keeps leading to it. `hidden: true` hides your page: buyers and search no longer see it, nothing is deleted, and `false` shows it again with everything on it. Your key and your dashboard work as before.",
         "tags": [
           "Your firm"
         ],
@@ -1077,7 +1150,7 @@
                       "null"
                     ],
                     "maxLength": 120,
-                    "description": "Where the firm is: a city, a region, or \"Remote\"."
+                    "description": "Where the firm is: a city with its state, a region, or \"Remote\". Kept one way however it is sent: \"Seattle, Washington\" is kept as \"Seattle, WA\"."
                   },
                   "team": {
                     "type": [
@@ -1526,7 +1599,7 @@
                       ],
                       "additionalProperties": false
                     },
-                    "description": "The page's \"Results\" section. The numbers you are proudest of."
+                    "description": "The page's \"Numbers, stated by the firm\" section. The numbers you are proudest of."
                   },
                   "cases": {
                     "type": [
@@ -1896,13 +1969,23 @@
                       "outcome",
                       null
                     ],
-                    "description": "Sets `billingUnit` on every service the firm has; null clears it on every one."
+                    "deprecated": true,
+                    "description": "States this level on every service; null clears them all. Send `level` on each service instead: output and outcome need more than the level."
                   },
                   "slug": {
                     "type": "string",
                     "minLength": 2,
                     "maxLength": 60,
                     "description": "The page's address, the part after /f/ or /teammates/: lower-case letters, numbers and single hyphens. It must be free. The old address keeps leading to the page."
+                  },
+                  "hidden": {
+                    "type": "boolean",
+                    "description": "true hides your page: buyers and search no longer see it. Nothing is deleted. false shows it again."
+                  },
+                  "aiNative": {
+                    "type": "boolean",
+                    "deprecated": true,
+                    "description": "Still accepted. It changes nothing on the page."
                   }
                 },
                 "additionalProperties": false
@@ -1943,6 +2026,16 @@
           },
           "403": {
             "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The address is another firm's, or Ergoly took the page down, so it cannot be shown from here.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2073,6 +2166,7 @@
       "post": {
         "operationId": "addMyService",
         "summary": "Add a service",
+        "description": "Add its level too, with what that level needs: see the change to a service.",
         "tags": [
           "Your firm"
         ],
@@ -2132,7 +2226,8 @@
                       "outcome",
                       null
                     ],
-                    "description": "What it is billed by. effort: the time the work takes, as with an hourly rate. output: a finished piece of work, as with a project price. outcome: a result."
+                    "deprecated": true,
+                    "description": "The old name for `level`. Send `level`."
                   },
                   "delivery": {
                     "type": [
@@ -2180,6 +2275,81 @@
                       "title"
                     ],
                     "additionalProperties": false
+                  },
+                  "level": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "effort",
+                      "output",
+                      "outcome",
+                      null
+                    ],
+                    "description": "What the client pays for. effort: what goes in, such as time. output: finished work. outcome: the result itself. output needs `work` and one price. outcome needs `result` and `owedWithout`. null clears it: the service is back to not stated, without a result, and a record of it ends."
+                  },
+                  "result": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "description": "What the client gets, as a measure, a number and a date. outcome needs all three.",
+                    "properties": {
+                      "measure": {
+                        "type": "string",
+                        "maxLength": 160,
+                        "description": "What the result measures: \"held meetings with your target buyers\"."
+                      },
+                      "number": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "description": "The number the client gets: \"12\"."
+                      },
+                      "due": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "description": "By when: \"a month\", \"by the 5th\", \"within 6 months\"."
+                      },
+                      "line": {
+                        "type": "string",
+                        "maxLength": 240,
+                        "description": "The result as one line, in the firm's words. It has to include the number. Left out, the three parts are joined."
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "work": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 240,
+                    "description": "The finished work, for output."
+                  },
+                  "workPrice": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 120,
+                    "description": "The one price for the finished work. Left out, the service's price is read."
+                  },
+                  "owedWithout": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "nothing",
+                      "part",
+                      null
+                    ],
+                    "description": "What the client owes when the result does not happen, beyond costs the firm pays for them, such as ad spend."
+                  },
+                  "outcomePermitted": {
+                    "type": "boolean",
+                    "description": "false for work that may not be billed on the outcome, such as an audit."
                   }
                 },
                 "required": [
@@ -2255,7 +2425,8 @@
     "/api/v1/me/services/{id}": {
       "patch": {
         "operationId": "updateMyService",
-        "summary": "Change a service",
+        "summary": "Change a service, or state its level",
+        "description": "Send only what changes; null clears a field. `level` is how the service is billed. `output` needs `work`, the finished work, and one price for it. `outcome` needs `result`, with a measure, a number and a date, and `owedWithout`. With a base fee, a minimum or anything else owed when the result does not happen, an outcome is kept as `output`, with `owedWithout` of `part`. A price by the hour is `effort`. `level: null` clears it: the service is back to not stated, without a result, and a record of it ends. What was stated before is kept, and a new price or result is checked again. When something is missing, nothing changes and the 400 says what to send.",
         "tags": [
           "Your firm"
         ],
@@ -2324,7 +2495,8 @@
                       "outcome",
                       null
                     ],
-                    "description": "What it is billed by. effort: the time the work takes, as with an hourly rate. output: a finished piece of work, as with a project price. outcome: a result."
+                    "deprecated": true,
+                    "description": "The old name for `level`. Send `level`."
                   },
                   "delivery": {
                     "type": [
@@ -2372,6 +2544,81 @@
                       "title"
                     ],
                     "additionalProperties": false
+                  },
+                  "level": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "effort",
+                      "output",
+                      "outcome",
+                      null
+                    ],
+                    "description": "What the client pays for. effort: what goes in, such as time. output: finished work. outcome: the result itself. output needs `work` and one price. outcome needs `result` and `owedWithout`. null clears it: the service is back to not stated, without a result, and a record of it ends."
+                  },
+                  "result": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "description": "What the client gets, as a measure, a number and a date. outcome needs all three.",
+                    "properties": {
+                      "measure": {
+                        "type": "string",
+                        "maxLength": 160,
+                        "description": "What the result measures: \"held meetings with your target buyers\"."
+                      },
+                      "number": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "description": "The number the client gets: \"12\"."
+                      },
+                      "due": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "description": "By when: \"a month\", \"by the 5th\", \"within 6 months\"."
+                      },
+                      "line": {
+                        "type": "string",
+                        "maxLength": 240,
+                        "description": "The result as one line, in the firm's words. It has to include the number. Left out, the three parts are joined."
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "work": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 240,
+                    "description": "The finished work, for output."
+                  },
+                  "workPrice": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 120,
+                    "description": "The one price for the finished work. Left out, the service's price is read."
+                  },
+                  "owedWithout": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "nothing",
+                      "part",
+                      null
+                    ],
+                    "description": "What the client owes when the result does not happen, beyond costs the firm pays for them, such as ad spend."
+                  },
+                  "outcomePermitted": {
+                    "type": "boolean",
+                    "description": "false for work that may not be billed on the outcome, such as an audit."
                   }
                 },
                 "additionalProperties": false
@@ -2499,6 +2746,140 @@
                       "type": "string"
                     }
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such service.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/services/{id}/plan": {
+      "get": {
+        "operationId": "getMyServicePlan",
+        "summary": "Read a service's plan",
+        "description": "The plan your exercise answers make for this service, what is still to answer, and a starting point for its type of service. Private to your firm. Save answers with `PATCH /api/v1/me/exercises`.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "services:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The service's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Start from another type of service.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "seo",
+                "paid-media",
+                "content",
+                "social",
+                "email",
+                "lead-generation",
+                "design",
+                "web",
+                "pr",
+                "production",
+                "strategy",
+                "software",
+                "it-support",
+                "cybersecurity",
+                "data",
+                "support",
+                "accounting",
+                "tax",
+                "recruiting",
+                "hr",
+                "legal",
+                "logistics",
+                "engineering",
+                "real-estate",
+                "general"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServicePlan"
                 }
               }
             }
@@ -3431,6 +3812,7 @@
       "get": {
         "operationId": "listMyPeople",
         "summary": "List who can open your dashboard",
+        "description": "Its owner first, with the emails each person has on.",
         "tags": [
           "Your firm"
         ],
@@ -3524,13 +3906,1039 @@
             }
           }
         }
+      },
+      "post": {
+        "operationId": "addMyPerson",
+        "summary": "Give someone in your company's Ergoly account access to your page",
+        "description": "For a firm whose people already sign in to Ergoly, the company that founded this network and provides AI teammates, with a company account there. The account's admins have access already. Anyone else there gets it this way, as a member. Other firms invite people by email.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "people:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Any value of yours, unique to this write. Sent again with the same body, the first answer comes back and nothing is written twice.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "description": "Someone in your company's Ergoly account, from `GET /api/v1/me/people/colleagues`."
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nobody with that id is at your company, or they have access already.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Your firm has no company account on Ergoly. Invite them by email instead.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/people/colleagues": {
+      "get": {
+        "operationId": "listMyColleagues",
+        "summary": "List the people in your company's Ergoly account who cannot open your page",
+        "description": "Empty when your firm has no company account on Ergoly, which most firms do not.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "people:write"
+            ]
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Colleague"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "How many there are in all."
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Send as `cursor` for the next page; null on the last."
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "nextCursor"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/people/{id}": {
+      "patch": {
+        "operationId": "updateMyPerson",
+        "summary": "Change a person's emails, or hand them the page",
+        "description": "`emails` turns kinds of email on or off for them. When nobody has requests on and there is no shared address, the owner still gets them. `role: \"owner\"` hands them the page: whoever owned it stays on as a member.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "people:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The person's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Any value of yours, unique to this write. Sent again with the same body, the first answer comes back and nothing is written twice.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "owner"
+                    ],
+                    "description": "Hand them the page. Whoever has it now stays on as a member."
+                  },
+                  "emails": {
+                    "type": "object",
+                    "properties": {
+                      "requests": {
+                        "type": "boolean",
+                        "description": "A buyer's request, right away."
+                      },
+                      "suggestions": {
+                        "type": "boolean",
+                        "description": "Suggested changes to the page, at most once a day."
+                      },
+                      "page": {
+                        "type": "boolean",
+                        "description": "Changes to the page's standing."
+                      },
+                      "keys": {
+                        "type": "boolean",
+                        "description": "A new API key."
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Send only the ones to change."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nobody with that id is on the page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "They cannot be handed the page. The message says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removeMyPerson",
+        "summary": "Take a person off your page",
+        "description": "At once, and the API keys they made stop working. The owner cannot be removed: hand the page to someone else first. A person in your company's Ergoly account stays in that account, and its admins cannot be removed here.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "people:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The person's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Any value of yours, unique to this write. Sent again with the same body, the first answer comes back and nothing is written twice.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "removed": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nobody with that id is on the page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The owner, or an admin of your company's account on Ergoly.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/people/invitations": {
+      "get": {
+        "operationId": "listMyInvitations",
+        "summary": "List invitations nobody has answered yet",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "people:write"
+            ]
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Invitation"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "How many there are in all."
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Send as `cursor` for the next page; null on the last."
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total",
+                    "nextCursor"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "inviteMyPerson",
+        "summary": "Invite someone to your page",
+        "description": "They are emailed a link and join by signing in with that address, as a member. A page can invite 20 people a day.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "people:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Any value of yours, unique to this write. Sent again with the same body, the first answer comes back and nothing is written twice.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "They join by signing in with this address."
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invitation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "They are on the page or invited already, or your people are managed in your company's account on Ergoly.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/people/invitations/{id}": {
+      "delete": {
+        "operationId": "cancelMyInvitation",
+        "summary": "Take an invitation back",
+        "description": "Its link stops working.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "people:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The invitation's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Any value of yours, unique to this write. Sent again with the same body, the first answer comes back and nothing is written twice.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revoked": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such invitation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/request-email": {
+      "get": {
+        "operationId": "getMyRequestEmail",
+        "summary": "Read your shared address for requests",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestEmail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "setMyRequestEmail",
+        "summary": "Send your requests to a shared address too",
+        "description": "It gets every request as well as the people who have requests on. The address is emailed a link first, and is used once a person there confirms. A link works for a week. \"\" stops sending there.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "profile:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Any value of yours, unique to this write. Sent again with the same body, the first answer comes back and nothing is written twice.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "The address to email requests to. \"\" stops sending requests there."
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestEmail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many addresses asked today.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/me/reviews": {
       "get": {
         "operationId": "getMyVerification",
-        "summary": "Read where you stand on being Verified",
-        "description": "Verified means Ergoly has reviewed the firm: AI teammates deliver at least one service, and the client pays for its result. It holds for six months.",
+        "summary": "Read your past reviews",
+        "description": "Reviews have ended. This lists the ones your firm had.",
+        "deprecated": true,
         "tags": [
           "Your firm"
         ],
@@ -3626,7 +5034,8 @@
       "post": {
         "operationId": "requestMyReview",
         "summary": "Ask for a review",
-        "description": "Ergoly reviews one service billed by outcome and emails you what was decided. A Verified page can ask again from two weeks before it ends, and stays Verified while the review waits.",
+        "description": "Reviews have ended, so this always answers 409. State each service's level and result instead.",
+        "deprecated": true,
         "tags": [
           "Your firm"
         ],
@@ -3649,47 +5058,6 @@
             }
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "service": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 200,
-                    "description": "The id of a service on the page that is billed by outcome."
-                  },
-                  "delivery": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 2000,
-                    "description": "Who delivers it: what the AI teammates do, and what people do."
-                  },
-                  "outcome": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 2000,
-                    "description": "The result the client pays for, how it is measured and what it costs."
-                  },
-                  "link": {
-                    "type": "string",
-                    "maxLength": 500,
-                    "description": "Somewhere Ergoly can see it: a page, a proposal or a case study."
-                  }
-                },
-                "required": [
-                  "service",
-                  "delivery",
-                  "outcome"
-                ],
-                "additionalProperties": false
-              }
-            }
-          }
-        },
         "responses": {
           "201": {
             "description": "OK",
@@ -3732,7 +5100,288 @@
             }
           },
           "409": {
-            "description": "It cannot be asked for now. The message says why.",
+            "description": "Always: reviews have ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/report": {
+      "get": {
+        "operationId": "getMyReport",
+        "summary": "Read your free report",
+        "description": "Your services rewritten as results, as finished work and as an outcome. The numbers are examples. Private to your firm.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "services:write"
+            ]
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no report for your firm.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/report/approvals": {
+      "post": {
+        "operationId": "approveMyVersion",
+        "summary": "Put a version from your report on your page",
+        "description": "Approve the `output` or the `outcome` version of one service, with your own numbers. Its level and result go on your page at once, checked as in a change to a service. When your number is the same as the report's example, send `ours: true` to say it is yours. It answers with the service.",
+        "tags": [
+          "Your firm"
+        ],
+        "security": [
+          {
+            "firmKey": [
+              "services:write"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Any value of yours, unique to this write. Sent again with the same body, the first answer comes back and nothing is written twice.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "serviceId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "description": "The service's id."
+                  },
+                  "version": {
+                    "type": "string",
+                    "enum": [
+                      "output",
+                      "outcome"
+                    ],
+                    "description": "Which version of the service to put on the page."
+                  },
+                  "ours": {
+                    "type": "boolean",
+                    "description": "true says the number is the firm's own. Needed when it is the same as the report's example."
+                  },
+                  "work": {
+                    "type": "string",
+                    "maxLength": 240,
+                    "description": "The finished work, for output."
+                  },
+                  "workPrice": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "description": "The one price for the finished work. Left out, the service's price is read."
+                  },
+                  "owedWithout": {
+                    "type": "string",
+                    "enum": [
+                      "nothing",
+                      "part"
+                    ],
+                    "description": "What the client owes when the result does not happen, beyond costs the firm pays for them, such as ad spend."
+                  },
+                  "outcomePermitted": {
+                    "type": "boolean",
+                    "description": "false for work that may not be billed on the outcome, such as an audit."
+                  },
+                  "result": {
+                    "type": "object",
+                    "description": "The result with the firm's own number. outcome needs all three parts.",
+                    "properties": {
+                      "measure": {
+                        "type": "string",
+                        "maxLength": 160,
+                        "description": "What the result measures: \"held meetings with your target buyers\"."
+                      },
+                      "number": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "description": "The number the client gets: \"12\"."
+                      },
+                      "due": {
+                        "type": "string",
+                        "maxLength": 80,
+                        "description": "By when: \"a month\", \"by the 5th\", \"within 6 months\"."
+                      },
+                      "line": {
+                        "type": "string",
+                        "maxLength": 240,
+                        "description": "The result as one line, in the firm's words. It has to include the number. Left out, the three parts are joined."
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "serviceId",
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Service"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the call is wrong; the message says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or a key that is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the scope this needs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no report for your firm, or the service is no longer on your page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The report has no such version of that service.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3866,7 +5515,7 @@
       "patch": {
         "operationId": "saveMyExercise",
         "summary": "Save answers to an exercise",
-        "description": "Send only the answers to change. Nothing on your page changes: when `offer` is there, send it to the service to publish it.",
+        "description": "Send only the answers to change. Nothing on your page changes: when `offer` is there, send it to the service to publish it, with `work` for output, or `result` and `owedWithout` for outcome.",
         "tags": [
           "Your firm"
         ],
@@ -3912,9 +5561,21 @@
                   },
                   "answers": {
                     "type": "object",
-                    "description": "The answers to change; \"\" clears one. For output: today, title, duties, manager, approval, people, deliverable, price. For outcome: result, measure, client, effortPrice, outputPrice, outcomePrice, effortChosen, outputChosen, outcomeChosen.",
+                    "description": "The answers to change; \"\" clears one. For output: today, teammateSteps, people, delivery, title, duties, manager, approval, deliverable, price, turnaround. For outcome: result, measure, client, effortPrice, outputPrice, outcomePrice, effortChosen, outputChosen, outcomeChosen. teammateSteps and people take one step per line. delivery is \"Human + AI\" or \"AI-only\".",
                     "properties": {
                       "today": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "teammateSteps": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "people": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "delivery": {
                         "type": "string",
                         "maxLength": 2000
                       },
@@ -3934,15 +5595,15 @@
                         "type": "string",
                         "maxLength": 2000
                       },
-                      "people": {
-                        "type": "string",
-                        "maxLength": 2000
-                      },
                       "deliverable": {
                         "type": "string",
                         "maxLength": 2000
                       },
                       "price": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "turnaround": {
                         "type": "string",
                         "maxLength": 2000
                       },
@@ -4172,7 +5833,7 @@
       "post": {
         "operationId": "createMyKey",
         "summary": "Make a key",
-        "description": "The new key can do only what the key making it can do. It never gets `keys:write`: a person gives that in the dashboard. `secret` is the key, shown this once. The person who manages the page is emailed. It takes no `Idempotency-Key`, since the answer is a secret.",
+        "description": "The new key can do only what the key making it can do. It never gets `keys:write`: a person gives that in the dashboard. `secret` is the key, shown this once. The people who have that email on are told. It takes no `Idempotency-Key`, since the answer is a secret.",
         "tags": [
           "Your firm"
         ],
@@ -4208,7 +5869,8 @@
                         "requests:read",
                         "requests:write",
                         "analytics:read",
-                        "keys:write"
+                        "keys:write",
+                        "people:write"
                       ]
                     },
                     "description": "What the key can do: only what the key making it can do, and never `keys:write`."
@@ -4427,18 +6089,59 @@
           "name": {
             "type": "string"
           },
-          "level": {
-            "type": "string",
-            "enum": [
-              "outside",
-              "inside",
-              "verified"
-            ],
-            "description": "A partner has none. outside is a Classic firm; inside is AI Native; verified is Verified AI Native."
+          "standing": {
+            "type": "object",
+            "description": "The firm's level: where most of its services sit, by what the firm stated. A partner has none.",
+            "properties": {
+              "level": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "effort",
+                  "output",
+                  "outcome",
+                  null
+                ],
+                "description": "null when it is not stated."
+              },
+              "count": {
+                "type": "integer",
+                "description": "How many services are at that level or higher; for effort, at effort."
+              },
+              "total": {
+                "type": "integer",
+                "description": "Every service on the page."
+              },
+              "words": {
+                "type": "string",
+                "description": "\"Output-driven · 4 of 6 services\", or \"Not stated\"."
+              },
+              "whoGetsResults": {
+                "type": "boolean",
+                "description": "Outcome-driven, with results on record."
+              },
+              "onRecord": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The names of its services on record."
+              }
+            },
+            "required": [
+              "level",
+              "count",
+              "total",
+              "words",
+              "whoGetsResults",
+              "onRecord"
+            ]
           },
           "levelLabel": {
             "type": "string",
-            "description": "The level with what the firm calls itself: \"Verified AI Native Studio\". \"Partner\" for a partner."
+            "description": "The firm's level in words: \"Outcome-driven\". \"Not stated\" when it has none, and \"Partner\" for a partner."
           },
           "kind": {
             "type": "string",
@@ -4616,6 +6319,133 @@
                   "type": "string",
                   "description": "In the firm's words."
                 },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "effort",
+                    "output",
+                    "outcome"
+                  ],
+                  "description": "What the client pays for, as the firm stated it. effort: what goes in, such as time. output: finished work. outcome: the result itself. Left out when the firm has not stated it: say it is not stated, never guess it."
+                },
+                "result": {
+                  "type": "object",
+                  "description": "What the client gets, in parts a buyer can check.",
+                  "properties": {
+                    "measure": {
+                      "type": "string",
+                      "description": "\"held meetings with your target buyers\""
+                    },
+                    "number": {
+                      "type": "string",
+                      "description": "\"12\""
+                    },
+                    "due": {
+                      "type": "string",
+                      "description": "\"a month\""
+                    },
+                    "line": {
+                      "type": "string",
+                      "description": "The same as one line."
+                    }
+                  },
+                  "required": [
+                    "measure",
+                    "number",
+                    "due",
+                    "line"
+                  ]
+                },
+                "work": {
+                  "type": "string",
+                  "description": "The finished work the client gets, on an output service."
+                },
+                "workPrice": {
+                  "type": "string",
+                  "description": "The one price for the finished work, when it has its own."
+                },
+                "owedWithout": {
+                  "type": "string",
+                  "enum": [
+                    "nothing",
+                    "part"
+                  ],
+                  "description": "What the client owes when the result does not happen. part on an output service reads \"Part paid on results\"."
+                },
+                "outcomePermitted": {
+                  "type": "boolean",
+                  "description": "false for work that may not be billed on the outcome, such as an audit."
+                },
+                "statedBy": {
+                  "type": "string",
+                  "enum": [
+                    "firm"
+                  ],
+                  "description": "Who stated the level: always the firm itself."
+                },
+                "statedAt": {
+                  "type": "string",
+                  "description": "When."
+                },
+                "record": {
+                  "type": "object",
+                  "description": "What the records of the work show for this result. There only while the service is on record.",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "type": "string",
+                      "description": "The result it was checked against."
+                    },
+                    "from": {
+                      "type": "string",
+                      "description": "The first day it covers, YYYY-MM-DD."
+                    },
+                    "to": {
+                      "type": "string",
+                      "description": "The last day it covers."
+                    },
+                    "figures": {
+                      "type": "string",
+                      "description": "\"Met in 31 of 33 monthly closes\""
+                    },
+                    "met": {
+                      "type": "integer",
+                      "description": "How many times the result happened."
+                    },
+                    "of": {
+                      "type": "integer",
+                      "description": "Out of how many."
+                    },
+                    "unit": {
+                      "type": "string",
+                      "description": "What is counted."
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "Where the numbers came from."
+                    },
+                    "line": {
+                      "type": "string",
+                      "description": "The figures, the period and the source as one line."
+                    },
+                    "liveAt": {
+                      "type": "string",
+                      "description": "When it went on the page."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "result",
+                    "from",
+                    "to",
+                    "figures",
+                    "source",
+                    "line",
+                    "liveAt"
+                  ]
+                },
                 "billingUnit": {
                   "type": "string",
                   "enum": [
@@ -4623,7 +6453,8 @@
                     "output",
                     "outcome"
                   ],
-                  "description": "What it is billed by. effort: the time the work takes. output: a finished piece of work. outcome: a result."
+                  "deprecated": true,
+                  "description": "The old name for `level`, and always the same."
                 },
                 "delivery": {
                   "type": "string",
@@ -4713,7 +6544,7 @@
               ],
               "additionalProperties": false
             },
-            "description": "On one firm read in full. The page's \"Results\" section. The numbers you are proudest of."
+            "description": "On one firm read in full. The page's \"Numbers, stated by the firm\" section. The numbers you are proudest of."
           },
           "cases": {
             "type": "array",
@@ -5109,18 +6940,59 @@
           "name": {
             "type": "string"
           },
-          "level": {
-            "type": "string",
-            "enum": [
-              "outside",
-              "inside",
-              "verified"
-            ],
-            "description": "A partner has none. outside is a Classic firm; inside is AI Native; verified is Verified AI Native."
+          "standing": {
+            "type": "object",
+            "description": "The firm's level: where most of its services sit, by what the firm stated. A partner has none.",
+            "properties": {
+              "level": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "effort",
+                  "output",
+                  "outcome",
+                  null
+                ],
+                "description": "null when it is not stated."
+              },
+              "count": {
+                "type": "integer",
+                "description": "How many services are at that level or higher; for effort, at effort."
+              },
+              "total": {
+                "type": "integer",
+                "description": "Every service on the page."
+              },
+              "words": {
+                "type": "string",
+                "description": "\"Output-driven · 4 of 6 services\", or \"Not stated\"."
+              },
+              "whoGetsResults": {
+                "type": "boolean",
+                "description": "Outcome-driven, with results on record."
+              },
+              "onRecord": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The names of its services on record."
+              }
+            },
+            "required": [
+              "level",
+              "count",
+              "total",
+              "words",
+              "whoGetsResults",
+              "onRecord"
+            ]
           },
           "levelLabel": {
             "type": "string",
-            "description": "The level with what the firm calls itself: \"Verified AI Native Studio\". \"Partner\" for a partner."
+            "description": "The firm's level in words: \"Outcome-driven\". \"Not stated\" when it has none, and \"Partner\" for a partner."
           },
           "kind": {
             "type": "string",
@@ -5298,6 +7170,133 @@
                   "type": "string",
                   "description": "In the firm's words."
                 },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "effort",
+                    "output",
+                    "outcome"
+                  ],
+                  "description": "What the client pays for, as the firm stated it. effort: what goes in, such as time. output: finished work. outcome: the result itself. Left out when the firm has not stated it: say it is not stated, never guess it."
+                },
+                "result": {
+                  "type": "object",
+                  "description": "What the client gets, in parts a buyer can check.",
+                  "properties": {
+                    "measure": {
+                      "type": "string",
+                      "description": "\"held meetings with your target buyers\""
+                    },
+                    "number": {
+                      "type": "string",
+                      "description": "\"12\""
+                    },
+                    "due": {
+                      "type": "string",
+                      "description": "\"a month\""
+                    },
+                    "line": {
+                      "type": "string",
+                      "description": "The same as one line."
+                    }
+                  },
+                  "required": [
+                    "measure",
+                    "number",
+                    "due",
+                    "line"
+                  ]
+                },
+                "work": {
+                  "type": "string",
+                  "description": "The finished work the client gets, on an output service."
+                },
+                "workPrice": {
+                  "type": "string",
+                  "description": "The one price for the finished work, when it has its own."
+                },
+                "owedWithout": {
+                  "type": "string",
+                  "enum": [
+                    "nothing",
+                    "part"
+                  ],
+                  "description": "What the client owes when the result does not happen. part on an output service reads \"Part paid on results\"."
+                },
+                "outcomePermitted": {
+                  "type": "boolean",
+                  "description": "false for work that may not be billed on the outcome, such as an audit."
+                },
+                "statedBy": {
+                  "type": "string",
+                  "enum": [
+                    "firm"
+                  ],
+                  "description": "Who stated the level: always the firm itself."
+                },
+                "statedAt": {
+                  "type": "string",
+                  "description": "When."
+                },
+                "record": {
+                  "type": "object",
+                  "description": "What the records of the work show for this result. There only while the service is on record.",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "type": "string",
+                      "description": "The result it was checked against."
+                    },
+                    "from": {
+                      "type": "string",
+                      "description": "The first day it covers, YYYY-MM-DD."
+                    },
+                    "to": {
+                      "type": "string",
+                      "description": "The last day it covers."
+                    },
+                    "figures": {
+                      "type": "string",
+                      "description": "\"Met in 31 of 33 monthly closes\""
+                    },
+                    "met": {
+                      "type": "integer",
+                      "description": "How many times the result happened."
+                    },
+                    "of": {
+                      "type": "integer",
+                      "description": "Out of how many."
+                    },
+                    "unit": {
+                      "type": "string",
+                      "description": "What is counted."
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "Where the numbers came from."
+                    },
+                    "line": {
+                      "type": "string",
+                      "description": "The figures, the period and the source as one line."
+                    },
+                    "liveAt": {
+                      "type": "string",
+                      "description": "When it went on the page."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "result",
+                    "from",
+                    "to",
+                    "figures",
+                    "source",
+                    "line",
+                    "liveAt"
+                  ]
+                },
                 "billingUnit": {
                   "type": "string",
                   "enum": [
@@ -5305,7 +7304,8 @@
                     "output",
                     "outcome"
                   ],
-                  "description": "What it is billed by. effort: the time the work takes. output: a finished piece of work. outcome: a result."
+                  "deprecated": true,
+                  "description": "The old name for `level`, and always the same."
                 },
                 "delivery": {
                   "type": "string",
@@ -5395,7 +7395,7 @@
               ],
               "additionalProperties": false
             },
-            "description": "On one firm read in full. The page's \"Results\" section. The numbers you are proudest of."
+            "description": "On one firm read in full. The page's \"Numbers, stated by the firm\" section. The numbers you are proudest of."
           },
           "cases": {
             "type": "array",
@@ -5757,6 +7757,14 @@
             "type": "string",
             "description": "On one firm read in full."
           },
+          "hidden": {
+            "type": "boolean",
+            "description": "true while you hide your page. Buyers and search do not see it, and everything on it is kept. Change it with `hidden` on your firm."
+          },
+          "takenDown": {
+            "type": "boolean",
+            "description": "true while Ergoly has taken the page down, which the firm cannot undo. Left out otherwise."
+          },
           "categories": {
             "type": "array",
             "items": {
@@ -5824,6 +7832,133 @@
             "type": "string",
             "description": "In the firm's words."
           },
+          "level": {
+            "type": "string",
+            "enum": [
+              "effort",
+              "output",
+              "outcome"
+            ],
+            "description": "What the client pays for, as the firm stated it. effort: what goes in, such as time. output: finished work. outcome: the result itself. Left out when the firm has not stated it: say it is not stated, never guess it."
+          },
+          "result": {
+            "type": "object",
+            "description": "What the client gets, in parts a buyer can check.",
+            "properties": {
+              "measure": {
+                "type": "string",
+                "description": "\"held meetings with your target buyers\""
+              },
+              "number": {
+                "type": "string",
+                "description": "\"12\""
+              },
+              "due": {
+                "type": "string",
+                "description": "\"a month\""
+              },
+              "line": {
+                "type": "string",
+                "description": "The same as one line."
+              }
+            },
+            "required": [
+              "measure",
+              "number",
+              "due",
+              "line"
+            ]
+          },
+          "work": {
+            "type": "string",
+            "description": "The finished work the client gets, on an output service."
+          },
+          "workPrice": {
+            "type": "string",
+            "description": "The one price for the finished work, when it has its own."
+          },
+          "owedWithout": {
+            "type": "string",
+            "enum": [
+              "nothing",
+              "part"
+            ],
+            "description": "What the client owes when the result does not happen. part on an output service reads \"Part paid on results\"."
+          },
+          "outcomePermitted": {
+            "type": "boolean",
+            "description": "false for work that may not be billed on the outcome, such as an audit."
+          },
+          "statedBy": {
+            "type": "string",
+            "enum": [
+              "firm"
+            ],
+            "description": "Who stated the level: always the firm itself."
+          },
+          "statedAt": {
+            "type": "string",
+            "description": "When."
+          },
+          "record": {
+            "type": "object",
+            "description": "What the records of the work show for this result. There only while the service is on record.",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "result": {
+                "type": "string",
+                "description": "The result it was checked against."
+              },
+              "from": {
+                "type": "string",
+                "description": "The first day it covers, YYYY-MM-DD."
+              },
+              "to": {
+                "type": "string",
+                "description": "The last day it covers."
+              },
+              "figures": {
+                "type": "string",
+                "description": "\"Met in 31 of 33 monthly closes\""
+              },
+              "met": {
+                "type": "integer",
+                "description": "How many times the result happened."
+              },
+              "of": {
+                "type": "integer",
+                "description": "Out of how many."
+              },
+              "unit": {
+                "type": "string",
+                "description": "What is counted."
+              },
+              "source": {
+                "type": "string",
+                "description": "Where the numbers came from."
+              },
+              "line": {
+                "type": "string",
+                "description": "The figures, the period and the source as one line."
+              },
+              "liveAt": {
+                "type": "string",
+                "description": "When it went on the page."
+              }
+            },
+            "required": [
+              "id",
+              "result",
+              "from",
+              "to",
+              "figures",
+              "source",
+              "line",
+              "liveAt"
+            ]
+          },
           "billingUnit": {
             "type": "string",
             "enum": [
@@ -5831,7 +7966,8 @@
               "output",
               "outcome"
             ],
-            "description": "What it is billed by. effort: the time the work takes. output: a finished piece of work. outcome: a result."
+            "deprecated": true,
+            "description": "The old name for `level`, and always the same."
           },
           "delivery": {
             "type": "string",
@@ -5871,7 +8007,7 @@
       },
       "Teammate": {
         "type": "object",
-        "description": "What a partner offers: an AI teammate, which a firm hires and which joins its org chart on Ergoly; or with `kind` of `services`, the partner's services, asked for with a request to its slug. A field the partner has not given is left out.",
+        "description": "What a partner offers: an AI teammate, which a firm hires through Ergoly, the company that founded this network, to work on its team; or with `kind` of `services`, the partner's services, asked for with a request to its slug. A field the partner has not given is left out.",
         "properties": {
           "slug": {
             "type": "string"
@@ -5905,6 +8041,133 @@
                   "type": "string",
                   "description": "In the firm's words."
                 },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "effort",
+                    "output",
+                    "outcome"
+                  ],
+                  "description": "What the client pays for, as the firm stated it. effort: what goes in, such as time. output: finished work. outcome: the result itself. Left out when the firm has not stated it: say it is not stated, never guess it."
+                },
+                "result": {
+                  "type": "object",
+                  "description": "What the client gets, in parts a buyer can check.",
+                  "properties": {
+                    "measure": {
+                      "type": "string",
+                      "description": "\"held meetings with your target buyers\""
+                    },
+                    "number": {
+                      "type": "string",
+                      "description": "\"12\""
+                    },
+                    "due": {
+                      "type": "string",
+                      "description": "\"a month\""
+                    },
+                    "line": {
+                      "type": "string",
+                      "description": "The same as one line."
+                    }
+                  },
+                  "required": [
+                    "measure",
+                    "number",
+                    "due",
+                    "line"
+                  ]
+                },
+                "work": {
+                  "type": "string",
+                  "description": "The finished work the client gets, on an output service."
+                },
+                "workPrice": {
+                  "type": "string",
+                  "description": "The one price for the finished work, when it has its own."
+                },
+                "owedWithout": {
+                  "type": "string",
+                  "enum": [
+                    "nothing",
+                    "part"
+                  ],
+                  "description": "What the client owes when the result does not happen. part on an output service reads \"Part paid on results\"."
+                },
+                "outcomePermitted": {
+                  "type": "boolean",
+                  "description": "false for work that may not be billed on the outcome, such as an audit."
+                },
+                "statedBy": {
+                  "type": "string",
+                  "enum": [
+                    "firm"
+                  ],
+                  "description": "Who stated the level: always the firm itself."
+                },
+                "statedAt": {
+                  "type": "string",
+                  "description": "When."
+                },
+                "record": {
+                  "type": "object",
+                  "description": "What the records of the work show for this result. There only while the service is on record.",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "type": "string",
+                      "description": "The result it was checked against."
+                    },
+                    "from": {
+                      "type": "string",
+                      "description": "The first day it covers, YYYY-MM-DD."
+                    },
+                    "to": {
+                      "type": "string",
+                      "description": "The last day it covers."
+                    },
+                    "figures": {
+                      "type": "string",
+                      "description": "\"Met in 31 of 33 monthly closes\""
+                    },
+                    "met": {
+                      "type": "integer",
+                      "description": "How many times the result happened."
+                    },
+                    "of": {
+                      "type": "integer",
+                      "description": "Out of how many."
+                    },
+                    "unit": {
+                      "type": "string",
+                      "description": "What is counted."
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "Where the numbers came from."
+                    },
+                    "line": {
+                      "type": "string",
+                      "description": "The figures, the period and the source as one line."
+                    },
+                    "liveAt": {
+                      "type": "string",
+                      "description": "When it went on the page."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "result",
+                    "from",
+                    "to",
+                    "figures",
+                    "source",
+                    "line",
+                    "liveAt"
+                  ]
+                },
                 "billingUnit": {
                   "type": "string",
                   "enum": [
@@ -5912,7 +8175,8 @@
                     "output",
                     "outcome"
                   ],
-                  "description": "What it is billed by. effort: the time the work takes. output: a finished piece of work. outcome: a result."
+                  "deprecated": true,
+                  "description": "The old name for `level`, and always the same."
                 },
                 "delivery": {
                   "type": "string",
@@ -6323,6 +8587,119 @@
                 "type": "integer"
               }
             }
+          },
+          "showsUp": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The searches the firm was shown in, up to yesterday; null when the count is not available. Never who searched or what they typed. A day counts when at least `least` visitors are in it, and every count is rounded down to a step of `least`, so read each as \"at least\".",
+            "properties": {
+              "least": {
+                "type": "integer"
+              },
+              "searches": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Each visitor once a day. null when there were too few to say."
+              },
+              "place": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "The firm's average place in those results, 1 being the first."
+              },
+              "work": {
+                "type": "array",
+                "description": "By the kind of work the search named, most first.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "A category, as GET /api/v1/categories lists them."
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "searches": {
+                      "type": "integer"
+                    },
+                    "place": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              },
+              "differed": {
+                "type": "array",
+                "description": "What the searches asked for that the firm differs on, most first.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "on": {
+                      "type": "string",
+                      "enum": [
+                        "place",
+                        "budget",
+                        "starts",
+                        "comm",
+                        "results",
+                        "size",
+                        "founded",
+                        "billing"
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "searches": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "missed": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Across the network: the work people search for and send requests for that no search showed the firm for, most first, counted the same way.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "A category."
+                },
+                "label": {
+                  "type": "string"
+                },
+                "searches": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "null when there were too few to say."
+                },
+                "requests": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Different people who sent a request for it. null when there were too few to say."
+                },
+                "offered": {
+                  "type": "boolean",
+                  "description": "Whether the firm's own categories say it does this work."
+                }
+              }
+            }
           }
         },
         "required": [
@@ -6398,38 +8775,44 @@
       },
       "Verification": {
         "type": "object",
+        "description": "Reviews have ended. `items` is what there was; the rest never changes.",
         "properties": {
           "verified": {
-            "type": "boolean"
+            "type": "boolean",
+            "deprecated": true,
+            "description": "Always false."
           },
           "until": {
             "type": [
               "string",
               "null"
             ],
-            "description": "When Verified ends. null when the page is not Verified, or its first review is still to come."
+            "deprecated": true,
+            "description": "Always null."
           },
           "canAsk": {
             "type": "boolean",
-            "description": "Whether a review can be asked for now."
+            "description": "Always false."
           },
           "blocked": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Why it cannot, in a sentence."
+            "description": "Why, in a sentence."
           },
           "askFrom": {
             "type": [
               "string",
               "null"
             ],
-            "description": "From when the next review can be asked for, two weeks before Verified ends."
+            "deprecated": true,
+            "description": "Always null."
           },
           "services": {
             "type": "array",
-            "description": "The services a review can be about: those billed by outcome.",
+            "deprecated": true,
+            "description": "Always empty.",
             "items": {
               "type": "object",
               "properties": {
@@ -6444,7 +8827,7 @@
           },
           "items": {
             "type": "array",
-            "description": "Every review of the firm, newest first.",
+            "description": "Every review the firm had, newest first.",
             "items": {
               "type": "object",
               "properties": {
@@ -6595,6 +8978,149 @@
           "createdAt"
         ]
       },
+      "Report": {
+        "type": "object",
+        "description": "The firm's services rewritten as results. Every number in it is an example, and nothing is on the page until the firm approves it.",
+        "properties": {
+          "note": {
+            "type": "string",
+            "description": "What the numbers are, for whoever reads the report."
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "properties": {
+                "serviceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "description": "The service's id."
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "description": "The service's plain name."
+                },
+                "today": {
+                  "type": "string",
+                  "maxLength": 600,
+                  "description": "How it reads today."
+                },
+                "output": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "The service as finished work.",
+                  "properties": {
+                    "result": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 240,
+                      "description": "The result."
+                    },
+                    "work": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 240,
+                      "description": "The finished work."
+                    },
+                    "price": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120,
+                      "description": "An example price."
+                    }
+                  },
+                  "required": [
+                    "result"
+                  ],
+                  "additionalProperties": false
+                },
+                "outcome": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "The service as an outcome. Needed, unless outcomePermitted is false: then null.",
+                  "properties": {
+                    "result": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 240,
+                      "description": "The result."
+                    }
+                  },
+                  "required": [
+                    "result"
+                  ],
+                  "additionalProperties": false
+                },
+                "outcomePermitted": {
+                  "type": "boolean",
+                  "description": "false for work that may not be billed on the outcome."
+                }
+              },
+              "required": [
+                "serviceId",
+                "name",
+                "today",
+                "output",
+                "outcome",
+                "outcomePermitted"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "approvals": {
+            "type": "array",
+            "description": "The versions the firm has approved.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "serviceId": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string",
+                  "enum": [
+                    "output",
+                    "outcome"
+                  ]
+                },
+                "result": {
+                  "type": "string",
+                  "description": "The result as the firm approved it."
+                },
+                "at": {
+                  "type": "string",
+                  "description": "When, in UTC."
+                }
+              }
+            }
+          },
+          "sentAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "note",
+          "items",
+          "approvals",
+          "sentAt",
+          "createdAt"
+        ]
+      },
       "Exercise": {
         "type": "object",
         "properties": {
@@ -6624,7 +9150,7 @@
               "object",
               "null"
             ],
-            "description": "What the answers make of the service, once there are enough. Send it to the service's own endpoint to publish it.",
+            "description": "What the answers make of the service, once there are enough. To publish it, send it to the service's own endpoint, with `work` for output, or `result` and `owedWithout` for outcome.",
             "properties": {
               "billingUnit": {
                 "type": "string"
@@ -6651,9 +9177,149 @@
           "updatedAt"
         ]
       },
+      "ServicePlan": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "sections": {
+            "type": "array",
+            "description": "The plan so far, from the firm's saved answers.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "lines": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "missing": {
+            "type": "array",
+            "description": "The questions still to answer, and the exercise each is in.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "output",
+                    "outcome"
+                  ]
+                },
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "text": {
+            "type": "string",
+            "description": "The same plan as plain text, to share."
+          },
+          "offers": {
+            "type": "object",
+            "description": "What the answers make of the service, by exercise. Publish one with the service's own endpoint.",
+            "properties": {
+              "output": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "outcome": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            }
+          },
+          "start": {
+            "type": "object",
+            "description": "A starting point for this type of service, by exercise. General words to edit, not facts about the firm. Nothing is kept until it is saved to an exercise.",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "output": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "outcome": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "types": {
+            "type": "array",
+            "description": "Every type with a starting point.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "service",
+          "sections",
+          "missing",
+          "text",
+          "offers",
+          "start",
+          "types"
+        ]
+      },
       "Person": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string"
+          },
           "name": {
             "type": "string"
           },
@@ -6663,15 +9329,90 @@
           "role": {
             "type": "string",
             "enum": [
-              "owner"
-            ]
+              "owner",
+              "admin",
+              "member"
+            ],
+            "description": "`owner` manages the page and its people. `admin` runs the firm's company account on Ergoly, if it has one. `member` does everything on the page but manage its people and make keys."
+          },
+          "emails": {
+            "type": "object",
+            "properties": {
+              "requests": {
+                "type": "boolean",
+                "description": "A buyer's request, right away."
+              },
+              "suggestions": {
+                "type": "boolean",
+                "description": "Suggested changes to the page, at most once a day."
+              },
+              "page": {
+                "type": "boolean",
+                "description": "Changes to the page's standing."
+              },
+              "keys": {
+                "type": "boolean",
+                "description": "A new API key."
+              }
+            },
+            "additionalProperties": false,
+            "description": "The emails they have on."
           }
         },
         "required": [
+          "id",
           "name",
           "email",
-          "role"
+          "role",
+          "emails"
         ]
+      },
+      "Colleague": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "Invitation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When, in UTC."
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "createdAt"
+        ]
+      },
+      "RequestEmail": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The shared address that gets your requests too. \"\" when there is none."
+          },
+          "pending": {
+            "type": "string",
+            "description": "An address waiting to be confirmed, or \"\"."
+          }
+        }
       },
       "Key": {
         "type": "object",
@@ -6696,7 +9437,8 @@
                 "requests:read",
                 "requests:write",
                 "analytics:read",
-                "keys:write"
+                "keys:write",
+                "people:write"
               ]
             }
           },
@@ -6749,7 +9491,8 @@
                 "requests:read",
                 "requests:write",
                 "analytics:read",
-                "keys:write"
+                "keys:write",
+                "people:write"
               ]
             }
           },
@@ -6819,7 +9562,7 @@
       "firmKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "A firm's key, made in its dashboard under Agents and API. Each key is limited to scopes: profile:write, services:write, requests:read, requests:write, analytics:read, keys:write. Every write is logged with the key that made it."
+        "description": "A firm's key, made in its dashboard under Agents and API. Each key is limited to scopes: profile:write, services:write, requests:read, requests:write, analytics:read, keys:write, people:write. Every write is logged with the key that made it."
       }
     }
   }
