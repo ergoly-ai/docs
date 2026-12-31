@@ -68,6 +68,17 @@ The new key is in `secret`, shown once. It can have only scopes that the key mak
 
 `DELETE /api/v1/me/keys/{id}` revokes a key. Whatever uses it stops at its next call.
 
+## What is left of the day {#per-day}
+
+Every search for firms and every firm you read says how much of the day is left, in two headers:
+
+| Header | Holds |
+| --- | --- |
+| `RateLimit-Limit-Day` | The day's allowance, in firms in search results: 500 with no key |
+| `RateLimit-Remaining-Day` | What is left of it. A firm read in full takes five |
+
+A search returns 24 firms when you leave `limit` out, so start with `limit=5` and ask for more when they fit.
+
 ## Calls a minute {#per-minute}
 
 | Counted for | Reads | Changes |
@@ -75,4 +86,4 @@ The new key is in `secret`, shown once. It can have only scopes that the key mak
 | One address | 120 | 20 |
 | One firm's key, from every address together | 240 calls in all | |
 
-Every answer carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`. A 429 carries `Retry-After`, the seconds to wait. When it is the day's limit that is reached, all four are about the day: the limit is the day's, and the wait is until 00:00 UTC.
+Every answer carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`. A 429 carries `Retry-After`, the seconds to wait. They are about the minute. When it is the day's limit that is reached, all four are about the day: the limit is the day's, and the wait is until 00:00 UTC.

@@ -3,7 +3,7 @@
   "info": {
     "title": "Who Gets Results API",
     "version": "1.0.0",
-    "description": "Find a service firm that fits, read what it offers and the result each service gives, and send it a request. Each service carries its level, as the firm stated it: `effort`, `output` or `outcome`. A service with no `level` is not stated. A firm's own agent keeps the firm's page current with the firm's key.\n\nReads need no key. Every error is `{ \"error\": { \"code\", \"message\" } }`. Lists take `cursor` and `limit` and return `items`, `total` and `nextCursor`. Every response carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`; a 429 carries `Retry-After`. Without a key firms are found by a search, and a list stops at 100 firms; a firm's key, sent as \"Authorization: Bearer <key>\", lifts both. One address reads up to 500 firms a day in search results, or 100 read in full, with no key: a firm read in full counts as five in a search. A free key, from one call to `POST /api/v1/register`, raises that to 2,500 firms a day in search results, or 500 read in full, once its person confirms their email; until then it counts as no key. A firm's keys read as many. Over the day's limit, the 429 carries the day's numbers in the same headers, counted in firms in search results. How an agent gets one: https://whogetsresults.com/auth.md. The same tools are on the MCP server at `/mcp`."
+    "description": "Who Gets Results is where a buyer, or an AI assistant working for one, finds a service firm by the work they need done and sees what is known of how each service is billed: for effort, for output, or for the outcome. Many pages were made from public information, and the firm has not confirmed them: `claimed` on a firm says whether it keeps its page itself.\n\nA service's `level` is `effort`, `output` or `outcome`, as the firm stated it. A service with no `level` is not stated; what a public source says is apart, in `fromPublicSource`. A firm's own level, in `standing`, is where most of its services sit, while the `level` filter finds a firm with any one service at that level: so a firm it finds may have another level, or none. A firm's own agent keeps the firm's page current with the firm's key.\n\nReads need no key. Every error is `{ \"error\": { \"code\", \"message\" } }`. Lists take `cursor` and `limit` and return `items`, `total` and `nextCursor`. Every response carries `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`, which are the minute's calls; a 429 carries `Retry-After`. A search for firms and a read of one also carry `RateLimit-Limit-Day` and `RateLimit-Remaining-Day`: the day's allowance and what is left of it, counted in firms in search results. Add `limit=5` to a first search. Each firm returned counts toward the day, and a search returns 24 when you leave `limit` out. A parameter an endpoint does not have is a 400 that names it. Without a key firms are found by a search, and a list stops at 100 firms; a firm's key, sent as \"Authorization: Bearer <key>\", lifts both. One address reads up to 500 firms a day in search results, or 100 read in full, with no key: a firm read in full counts as five in a search. A free key, from one call to `POST /api/v1/register`, raises that to 2,500 firms a day in search results, or 500 read in full, once its person confirms their email; until then it counts as no key. A firm's keys read as many. Over the day's limit, the 429 carries the day's numbers in the same headers, counted in firms in search results. How an agent gets one: https://whogetsresults.com/auth.md. The same tools are on the MCP server at `/mcp`."
   },
   "servers": [
     {
@@ -40,7 +40,7 @@
             "name": "q",
             "in": "query",
             "required": false,
-            "description": "What is needed, in plain words. Needed unless a firm's key or a filter below is sent.",
+            "description": "What is needed, in plain words, in up to 300 characters. Needed unless a firm's key or a filter below is sent.",
             "schema": {
               "type": "string",
               "maxLength": 300
@@ -50,7 +50,7 @@
             "name": "level",
             "in": "query",
             "required": false,
-            "description": "Only firms with a service at this level, or at any of several with commas between: `effort` (the client pays for what goes in, such as time), `output` (finished work) or `outcome` (the result itself). The same as `billingUnit`.",
+            "description": "Only firms with a service at this level, or at any of several with commas between: `effort` (the client pays for what goes in, such as time), `output` (finished work) or `outcome` (the result itself). It looks at each service, and not at the firm's own level in `standing`, which is where most of its services sit. The same as `billingUnit`.",
             "schema": {
               "type": "string",
               "examples": [
@@ -234,7 +234,7 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "How many to return.",
+            "description": "How many to return. Add `limit=5` to a first search. Each firm returned counts toward the day, and a search returns 24 when you leave `limit` out.",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -246,6 +246,20 @@
         "responses": {
           "200": {
             "description": "OK",
+            "headers": {
+              "RateLimit-Limit-Day": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The day's allowance, in firms in search results. A firm read in full counts as five."
+              },
+              "RateLimit-Remaining-Day": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it today (UTC)."
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -264,27 +278,50 @@
                     },
                     "levels": {
                       "type": "object",
-                      "description": "What the firms that answer the search state themselves, counted before `level` and `onRecord` are applied. A firm with services at two levels counts at both. On a first page.",
+                      "description": "How the firms that answer the search bill, counted before `level` and `onRecord` are applied. The counts here are what the firms state themselves; `fromPublicSource` counts apart what only a public source says. `level` finds both kinds. A firm with services at two levels counts at both. On a first page.",
                       "properties": {
                         "outcome": {
                           "type": "integer",
-                          "description": "Firms with a service at outcome."
+                          "description": "Firms that state a service at outcome."
                         },
                         "output": {
                           "type": "integer",
-                          "description": "Firms with a service at output."
+                          "description": "Firms that state a service at output."
                         },
                         "effort": {
                           "type": "integer",
-                          "description": "Firms with a service at effort."
+                          "description": "Firms that state a service at effort."
                         },
                         "notStated": {
                           "type": "integer",
-                          "description": "Firms that have stated no level."
+                          "description": "Firms that have stated no level themselves. A public source may still say one."
                         },
                         "onRecord": {
                           "type": "integer",
                           "description": "Firms with a result on record now."
+                        },
+                        "fromPublicSource": {
+                          "type": "object",
+                          "description": "Firms with a service at each level by a public source alone, not confirmed by the firm.",
+                          "properties": {
+                            "outcome": {
+                              "type": "integer",
+                              "description": "At outcome."
+                            },
+                            "output": {
+                              "type": "integer",
+                              "description": "At output."
+                            },
+                            "effort": {
+                              "type": "integer",
+                              "description": "At effort."
+                            }
+                          },
+                          "required": [
+                            "outcome",
+                            "output",
+                            "effort"
+                          ]
                         }
                       },
                       "required": [
@@ -292,7 +329,8 @@
                         "output",
                         "effort",
                         "notStated",
-                        "onRecord"
+                        "onRecord",
+                        "fromPublicSource"
                       ]
                     },
                     "items": {
@@ -419,6 +457,20 @@
         "responses": {
           "200": {
             "description": "OK",
+            "headers": {
+              "RateLimit-Limit-Day": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "The day's allowance, in firms in search results. A firm read in full counts as five."
+              },
+              "RateLimit-Remaining-Day": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "What is left of it today (UTC)."
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1874,7 +1926,7 @@
                         "work": {
                           "type": "string",
                           "maxLength": 1200,
-                          "description": "What you did."
+                          "description": "The work."
                         },
                         "result": {
                           "type": "string",
@@ -1884,7 +1936,7 @@
                         "url": {
                           "type": "string",
                           "maxLength": 300,
-                          "description": "Full story on your website."
+                          "description": "The full story."
                         }
                       },
                       "required": [
@@ -6894,7 +6946,7 @@
           },
           "standing": {
             "type": "object",
-            "description": "The firm's level: where most of its services sit, by what the firm stated. A partner has none.",
+            "description": "The firm's level: where most of its services sit, by what the firm stated. A partner has none. The `level` filter of a search looks at each service instead, so a firm it finds may have another level here, or none.",
             "properties": {
               "level": {
                 "type": [
@@ -7280,11 +7332,20 @@
                     "foundAt": {
                       "type": "string",
                       "description": "The day it was read, YYYY-MM-DD."
+                    },
+                    "part": {
+                      "type": "boolean",
+                      "description": "The words say the fee is part paid on results."
+                    },
+                    "nothingOwed": {
+                      "type": "boolean",
+                      "description": "true when the words say nothing is owed without the result. Left out, the words do not say so: on an `outcome` the quote says the fee is paid on results, and a base fee or costs may still be owed. Ask the firm."
                     }
                   },
                   "required": [
                     "level",
                     "source",
+                    "quote",
                     "foundAt"
                   ]
                 },
@@ -7412,7 +7473,7 @@
                 "work": {
                   "type": "string",
                   "maxLength": 1200,
-                  "description": "What you did."
+                  "description": "The work."
                 },
                 "result": {
                   "type": "string",
@@ -7422,7 +7483,7 @@
                 "url": {
                   "type": "string",
                   "maxLength": 300,
-                  "description": "Full story on your website."
+                  "description": "The full story."
                 }
               },
               "required": [
@@ -7742,7 +7803,11 @@
           },
           "claimed": {
             "type": "boolean",
-            "description": "On one firm read in full: whether the firm keeps this page itself."
+            "description": "Whether the firm has claimed its page and keeps it itself. When false, the page was made from public information and the firm has not confirmed it: say so."
+          },
+          "note": {
+            "type": "string",
+            "description": "On one firm read in full, when `claimed` is false: that the firm has not confirmed its page, in a sentence to pass on."
           },
           "updatedAt": {
             "type": "string",
@@ -7784,7 +7849,7 @@
           },
           "standing": {
             "type": "object",
-            "description": "The firm's level: where most of its services sit, by what the firm stated. A partner has none.",
+            "description": "The firm's level: where most of its services sit, by what the firm stated. A partner has none. The `level` filter of a search looks at each service instead, so a firm it finds may have another level here, or none.",
             "properties": {
               "level": {
                 "type": [
@@ -8170,11 +8235,20 @@
                     "foundAt": {
                       "type": "string",
                       "description": "The day it was read, YYYY-MM-DD."
+                    },
+                    "part": {
+                      "type": "boolean",
+                      "description": "The words say the fee is part paid on results."
+                    },
+                    "nothingOwed": {
+                      "type": "boolean",
+                      "description": "true when the words say nothing is owed without the result. Left out, the words do not say so: on an `outcome` the quote says the fee is paid on results, and a base fee or costs may still be owed. Ask the firm."
                     }
                   },
                   "required": [
                     "level",
                     "source",
+                    "quote",
                     "foundAt"
                   ]
                 },
@@ -8302,7 +8376,7 @@
                 "work": {
                   "type": "string",
                   "maxLength": 1200,
-                  "description": "What you did."
+                  "description": "The work."
                 },
                 "result": {
                   "type": "string",
@@ -8312,7 +8386,7 @@
                 "url": {
                   "type": "string",
                   "maxLength": 300,
-                  "description": "Full story on your website."
+                  "description": "The full story."
                 }
               },
               "required": [
@@ -8632,7 +8706,11 @@
           },
           "claimed": {
             "type": "boolean",
-            "description": "On one firm read in full: whether the firm keeps this page itself."
+            "description": "Whether the firm has claimed its page and keeps it itself. When false, the page was made from public information and the firm has not confirmed it: say so."
+          },
+          "note": {
+            "type": "string",
+            "description": "On one firm read in full, when `claimed` is false: that the firm has not confirmed its page, in a sentence to pass on."
           },
           "updatedAt": {
             "type": "string",
@@ -8871,11 +8949,20 @@
               "foundAt": {
                 "type": "string",
                 "description": "The day it was read, YYYY-MM-DD."
+              },
+              "part": {
+                "type": "boolean",
+                "description": "The words say the fee is part paid on results."
+              },
+              "nothingOwed": {
+                "type": "boolean",
+                "description": "true when the words say nothing is owed without the result. Left out, the words do not say so: on an `outcome` the quote says the fee is paid on results, and a base fee or costs may still be owed. Ask the firm."
               }
             },
             "required": [
               "level",
               "source",
+              "quote",
               "foundAt"
             ]
           },
@@ -9119,11 +9206,20 @@
                     "foundAt": {
                       "type": "string",
                       "description": "The day it was read, YYYY-MM-DD."
+                    },
+                    "part": {
+                      "type": "boolean",
+                      "description": "The words say the fee is part paid on results."
+                    },
+                    "nothingOwed": {
+                      "type": "boolean",
+                      "description": "true when the words say nothing is owed without the result. Left out, the words do not say so: on an `outcome` the quote says the fee is paid on results, and a base fee or costs may still be owed. Ask the firm."
                     }
                   },
                   "required": [
                     "level",
                     "source",
+                    "quote",
                     "foundAt"
                   ]
                 },

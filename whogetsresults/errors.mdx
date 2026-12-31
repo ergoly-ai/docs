@@ -14,7 +14,7 @@ Every error has one shape. Branch on `code`; `message` is for a person to read.
 
 | Code | Status | What it means |
 | --- | --- | --- |
-| `invalid_request` | 400 | A field is missing or not valid. The message names it. |
+| `invalid_request` | 400 | A field or parameter is missing, not valid, or not one the endpoint has. The message names it. |
 | `invalid_json` | 400 | The body is not JSON. |
 | `invalid_cursor` | 400 | The cursor is not one a list gave you. |
 | `search_required` | 400 | Say what you need in `q`, or add a filter. |
@@ -22,7 +22,7 @@ Every error has one shape. Branch on `code`; `message` is for a person to read.
 | `insufficient_scope` | 403 | The key works, and cannot do this. |
 | `forbidden` | 403 | This is not something the caller can do, such as a key giving another key `keys:write`. |
 | `key_required` | 403 | The list stops here without a firm's key. Search for something narrower. |
-| `not_found` | 404 | There is nothing with that slug or id. |
+| `not_found` | 404 | There is nothing with that slug or id. For a firm, search by its name with `q` to get its slug. |
 | `conflict` | 409 | The change clashes with what is there, such as an address another page holds. |
 | `gone` | 410 | The firm was removed from the network. |
 | `too_large` | 413 | The body is too big. |
